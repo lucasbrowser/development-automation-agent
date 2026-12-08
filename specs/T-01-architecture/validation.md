@@ -1,0 +1,73 @@
+# Validação e controle SDD — T-01
+
+**Arquitetura:** APPROVED  
+**Especificação T-01:** APPROVED  
+**T-01:** IN PROGRESS — DOCUMENTATION  
+**T-02:** NOT STARTED  
+**Natureza desta revisão:** verificação documental; não é aprovação humana nem declaração de conclusão.
+
+## Registro canônico de decisões de etapa
+
+Este arquivo é o único ledger de controle SDD para evidências, recomendação de auditoria, encerramento e autorização de início da próxima etapa. README, plano e ADRs apontam para este registro e não duplicam decisões formais.
+
+| Etapa | Critérios/evidências | Auditoria independente | Decisão explícita do usuário para encerrar | Autorização explícita para próxima etapa | Estado |
+|---|---|---|---|---|---|
+| T-01 | AC-001–AC-010, matriz abaixo | Auditoria anterior: REVISE; correções documentadas e checagem interna nesta revisão; nova auditoria independente pendente | Pendente — nenhuma aprovação de encerramento registrada | Não aplicável até encerramento aprovado; T-02 requer decisão independente | IN PROGRESS — DOCUMENTATION |
+| T-02 | Critérios próprios a definir | Não iniciada | Não aplicável | Pendente — autorização independente não registrada | NOT STARTED |
+
+### Procedimento obrigatório
+
+1. Cada etapa define critérios verificáveis e associa evidências concretas; critério obrigatório sem evidência recebe `PARTIAL` ou `FAIL`, nunca `PASS`.
+2. Auditoria da etapa registra resultado por critério e recomendação `APPROVE` ou `REVISE`. Recomendação `APPROVE` não é decisão de encerramento.
+3. Encerramento exige aprovação explícita do usuário, registrada neste ledger com etapa, escopo, decisão e data. Até esse registro, etapa permanece aberta.
+4. Início da etapa seguinte exige autorização explícita independente, registrada em linha própria após encerramento aprovado. Aprovação/encerramento da etapa anterior não autoriza início da seguinte.
+5. Nenhuma etapa futura inicia automaticamente. Ausência de registro significa que a autorização não foi concedida.
+
+## Matriz dos critérios de aceite
+
+Os resultados abaixo avaliam documentação verificável, não implementação. Referências indicam arquivos e seções que sustentam cada resultado.
+
+| ID | Critério | Evidências concretas | Resultado | Justificativa / correção |
+|---|---|---|---|---|
+| AC-001 | Arquitetura documentada | `spec.md` §3–9; `docs/architecture.md` §§Visão lógica e física, Responsabilidades, Contratos, Execução mediada | PASS | Arquitetura híbrida, topologia, contratos e fallback seguro por incompatibilidade estão documentados. |
+| AC-002 | Responsabilidades dos componentes definidas | `spec.md` §3; `docs/architecture.md` §Responsabilidades e §Execução mediada | PASS | Backend, extensões, Adapter e Executor têm limites; Executor é o único executor PowerShell de pedidos Codex. |
+| AC-003 | Fluxos de comunicação documentados | `spec.md` §4; `docs/architecture.md` §§Contratos de comunicação e Execução mediada; `docs/workflow.md` §§Aprovações, Compatibilidade Codex e Execução local | PASS | Canais, autenticação por canal e fluxo operacional estão descritos; retorno ao App Server fica condicionado a capacidade realmente validada. |
+| AC-004 | Política de segurança especificada | `spec.md` §5; `docs/security.md` §§Limite de rede e autenticação por canal, Política de ações, Execução e workspaces; ADR-006–008 | PASS | Least privilege, loopback, autenticação, validação, deny-by-default, auditoria e limites do executor especificados. |
+| AC-005 | Estratégia de aprovação definida | `spec.md` §5; `docs/workflow.md` §Aprovações; `docs/architecture.md` §Execução mediada; ADR-006/007 | PASS | Aprovação humana e decisão de política separam-se da execução. Autorização positiva encaminha operação ao Executor; App Server não executa por caminho alternativo. |
+| AC-006 | Estrutura do projeto documentada | `README.md` §Estrutura planejada; `spec.md` §9 | PASS | Estrutura e finalidade dos diretórios estão registradas como plano, sem alegar implementação. |
+| AC-007 | ADRs registrados | `docs/decisions/README.md`; ADR-001 a ADR-009 | PASS | Nove decisões constam do índice; ADR-004/006/007/008 foram alinhados ao fluxo e canais atualizados. |
+| AC-008 | AGENTS.md definido | `AGENTS.md` §§Estado e limites, Segurança arquitetural obrigatória, Documentação | PASS | Limites de implementação, canais autenticados e gate SDD são instruções explícitas. |
+| AC-009 | README atualizado | `README.md` §§Estado do projeto, Arquitetura prevista, Próximas etapas | PASS | Mantém título e identifica estado atual, canais e exigências de aprovação separada. |
+| AC-010 | Documentação revisada sem contradições conhecidas | `AGENTS.md`; `README.md`; `spec.md`; `plan.md`; `tasks.md`; `docs/architecture.md`; `docs/security.md`; `docs/workflow.md`; ADR-001–009; este ledger | PASS | Checagem cruzada após correções: autenticação distingue canais; execução PowerShell é única e mediada; estados/gate são consistentes. Depende de nova auditoria independente para recomendação final. |
+
+## Rastreabilidade FR/NFR
+
+| Requisitos | Evidência principal |
+|---|---|
+| FR-001–004 | `docs/workflow.md` §Transferência e processamento de prompt; ADR-009 |
+| FR-005–008 | `docs/workflow.md` §§Aprovações, Compatibilidade Codex; `docs/security.md` §Política de ações |
+| FR-009–011 | `docs/architecture.md` §Execução mediada; `docs/workflow.md` §Execução local; ADR-007 |
+| FR-012–013 | `docs/architecture.md` §Modelo de persistência; `docs/workflow.md` §Persistência, eventos e recuperação |
+| NFR-001–002 | `spec.md` §§Componentes e requisitos; ADR-001–003 |
+| NFR-003–004 | `docs/security.md` §§Limite de rede e autenticação por canal, Execução e workspaces; ADR-008 |
+| NFR-005–006 | `docs/architecture.md` §Falhas e recuperação; `docs/workflow.md` §Persistência, eventos e recuperação |
+| NFR-007 | `docs/security.md` §Execução e workspaces; ADR-007 |
+| NFR-008 | `docs/architecture.md` §Compatibilidade Codex; ADR-004 |
+| NFR-009 | `spec.md` §Requisitos não funcionais; contratos e ADRs 002–004 |
+
+## Pendências técnicas para etapas posteriores
+
+- Escolher DPAPI ou Windows Credential Manager conforme requisitos de segredo fora do repositório, ACL/escopo mínimo, rotação, revogação e provisionamento por cliente.
+- Validar empiricamente versão/capacidades e semântica de aprovação/retorno do Codex CLI/App Server; nenhuma versão, método ou capacidade é presumida.
+- Se protocolo não suportar execução PowerShell mediada sem bypass, bloquear esse modo e submeter alternativa à decisão humana antes de qualquer implementação.
+- Definir mecanismo concreto de credencial limitada e validação de origem para Browser Bridge e identidade do Execution Agent.
+- Definir catálogo allowlist, limites quantitativos, retenção, expurgo, backup, criptografia em repouso, recuperação e consistência DB/filesystem.
+- Definir critérios de T-02 em artefato próprio somente quando houver autorização explícita para iniciar essa etapa.
+
+## Histórico preservado
+
+- Auditoria documental independente anterior recomendou `REVISE`, citando ambiguidade entre aprovação Codex e execução do Executor, abrangência da regra de autenticação e falta de gate SDD explícito.
+- Correções foram documentadas em `spec.md`, `AGENTS.md`, `README.md`, `plan.md`, `tasks.md`, `docs/architecture.md`, `docs/security.md`, `docs/workflow.md` e ADR-004/006/007/008; este ledger foi atualizado como controle canônico sem apagar o resultado anterior.
+- Esta checagem interna não substitui a nova auditoria independente, não encerra T-01 e não aprova T-02.
+
+**Estado resultante:** T-01 IN PROGRESS — DOCUMENTATION, aguardando nova auditoria e validação humana. T-02 NOT STARTED.
