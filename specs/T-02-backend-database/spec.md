@@ -51,23 +51,72 @@ O limiar entre envio direto e arquivo, limites de tamanho, charset, normalizaç�
 
 O Backend deve criar tarefas vinculadas a workspace e prompt, controlar transições válidas e persistir estado antes de notificar clientes. Estados conceituais: `QUEUED`, `RUNNING`, `WAITING_APPROVAL`, `COMPLETED`, `FAILED`, `CANCELLED` e `INDETERMINATE` quando não for possível reconciliar o resultado de uma execução interrompida. Deve suportar cancelamento rastreável, idempotência/deduplicação e recuperação por consulta após desconexão; não repetir automaticamente operação não idempotente.
 
+#### Transições conceituais de Task
+
+| Estado atual | Próximo estado permitido | Condição conceitual |
+|---|---|---|
+| `QUEUED` | `RUNNING` | Pré-condições verificadas e início aceito pelo orquestrador. |
+| `QUEUED` | `CANCELLED` | Cancelamento confirmado antes de qualquer execução externa. |
+| `QUEUED` | `FAILED` | Falha terminal antes de iniciar, incluindo dependência incompatível ou solicitação inválida. |
+| `RUNNING` | `WAITING_APPROVAL` | Uma operação requer decisão humana; operação permanece bloqueada enquanto aguarda. |
+| `RUNNING` | `COMPLETED` | Turno/tarefa terminou e não há operação ou efeito pendente. |
+| `RUNNING` | `FAILED` | Falha terminal conhecida, sem resultado externo ambíguo pendente. |
+| `RUNNING` | `CANCELLED` | Cancelamento concluído e ausência de operação ativa ou efeito incerto confirmada. |
+| `RUNNING` | `INDETERMINATE` | Processo/canal caiu ou houve timeout após possível efeito externo, sem confirmação conclusiva. |
+| `WAITING_APPROVAL` | `RUNNING` | Decisão e política vigentes permitem prosseguir, e essa decisão foi comunicada ao fluxo Codex por capacidade validada. A aprovação não executa. |
+| `WAITING_APPROVAL` | `FAILED` | Operação negada/expirada/inválida encerra o trabalho por regra do fluxo, ou dependência/protocolo impede continuar com segurança. A operação recusada nunca é encaminhada ao Executor. |
+| `WAITING_APPROVAL` | `CANCELLED` | Task cancelada antes de autorização/execução, com cancelamento confirmado. |
+| `WAITING_APPROVAL` | `INDETERMINATE` | Perda de estado/resultado externo impede saber se houve ação após uma decisão/encaminhamento. |
+| `INDETERMINATE` | `COMPLETED` | Reconciliação confirma conclusão integral e ausência de efeitos pendentes. |
+| `INDETERMINATE` | `FAILED` | Reconciliação confirma falha terminal e resultado conhecido, sem ação ainda em curso. |
+| `INDETERMINATE` | `CANCELLED` | Somente após confirmação de que execução/efeitos cessaram e o cancelamento foi concluído. |
+
+`COMPLETED`, `FAILED` e `CANCELLED` são terminais; nenhuma transição posterior é permitida. Transições não listadas são proibidas, rejeitadas e auditadas. Permanecer em `INDETERMINATE` é válido enquanto não houver evidência suficiente: timeout ou indisponibilidade não equivalem a falha nem a cancelamento. Reconciliação usa evidências do Adapter/Agent quando disponíveis e não presume capacidade de consulta ainda não validada. Se o resultado não puder ser provado, requer decisão humana e não retoma a execução.
+
+Retry é nova Task, com novo ID/idempotency key e vínculo explícito `retry_of_task_id` à tentativa anterior, mantendo prompts e histórico. Repetição exige solicitação explícita, nova avaliação de política e nova aprovação específica quando aplicável; aprovação anterior não se transfere. Uma Task `INDETERMINATE` não é reaberta nem reenfileirada automaticamente. Deduplicação de requisição idêntica impede criação acidental de duplicatas, mas não é autorização para repetir efeito externo. Cancelar Task em `WAITING_APPROVAL` invalida aprovações ainda não consumidas; cancelamento durante despacho não declara a operação cancelada até confirmação do Agent/Executor.
+
 ### FR-204 — Threads Codex
 
 O Backend mantém metadados e associação das threads controladas pelo Codex Adapter, incluindo ID externo, task, estado, timestamps e versão/protocolo observados. Criação, turnos, notificações, interrupção e encerramento são operados pelo Adapter conforme capacidades validadas do App Server. Não presumir importação/adoção de threads da extensão oficial. Incompatibilidade bloqueia novas tarefas.
+
+Cada registro `codex_threads` pertence exclusivamente a uma Task durante todo o seu ciclo de vida. Uma thread não pode ser reutilizada, transferida ou associada a outra Task; se uma tarefa precisar de novo contexto/thread, cria-se outro registro associado à mesma Task, quando suportado. A associação histórica permanece mesmo após encerramento ou falha, sem apagar nem reatribuir o ID externo. Falha/encerramento da thread deve ser refletido no registro e correlacionado à Task; não prova por si só o sucesso ou fracasso de efeitos externos, podendo exigir `INDETERMINATE`. IDs externos duplicados ou com escopo ambíguo bloqueiam a associação e são auditados. Unicidade e escopo exatos do ID dependem do protocolo real e serão definidos após validação, sem presumir comportamento do App Server.
 
 ### FR-205 — Aprovações
 
 O Policy Engine classifica operação como `ALLOWLIST`, `REQUIRE_APPROVAL` ou `DENY`; classificação ausente, desconhecida, erro ou inconsistência nega. `ALLOWLIST` permite somente o escopo delimitado pela regra. `REQUIRE_APPROVAL` exige decisão humana por operação. `DENY` não pode ser sobrescrito pela UI.
 
-Uma aprovação deve vincular operation ID, task, workspace, solicitante, parâmetros efetivos normalizados/hash, decisão, decisor, validade e uso. É terminal, auditável e de uso único; qualquer alteração, expiração, duplicidade ou retry exige nova avaliação/decisão. Aprovar autoriza prosseguir, não executa. Apenas Backend Core encaminha a operação estruturada ao Execution Agent autenticado; o Executor revalida autorização e parâmetros.
+Uma solicitação de aprovação deve vincular operation ID, task, workspace, solicitante, parâmetros efetivos normalizados/hash, decisão, decisor, validade e uso. A decisão humana, uma vez registrada, é imutável; o estado da autorização segue o ciclo abaixo e só pode ser consumido uma vez. Qualquer alteração, expiração, duplicidade ou retry exige nova avaliação/decisão. Aprovar autoriza prosseguir, não executa. Apenas Backend Core encaminha a operação estruturada ao Execution Agent autenticado; o Executor revalida autorização e parâmetros.
+
+#### Estados e ciclo de vida conceitual de Approval
+
+| Estado | Significado e transições |
+|---|---|
+| `PENDING` | Solicitação `REQUIRE_APPROVAL` aguardando uma decisão humana. Pode ir a `APPROVED`, `REJECTED`, `EXPIRED` ou `INVALIDATED`; não autoriza execução. |
+| `APPROVED` | Decisão humana positiva registrada para os parâmetros exatos, dentro da validade. É autorização ainda não consumida; pode ir a `CONSUMED`, `EXPIRED` ou `INVALIDATED`. |
+| `REJECTED` | Decisão negativa registrada. Terminal; nunca pode ser reaberta ou usada para encaminhamento. |
+| `EXPIRED` | Validade venceu antes do consumo. Terminal; não pode ser renovada/reutilizada. |
+| `INVALIDATED` | Política, contexto, parâmetros, workspace, task ou vínculo mudaram, ou a solicitação foi cancelada. Terminal; nova operação exige nova avaliação/solicitação. |
+| `CONSUMED` | A autorização foi reivindicada uma única vez para um único despacho/run. Terminal mesmo se o resultado do despacho for desconhecido. |
+
+A decisão `APPROVED` representa consentimento para prosseguir; `CONSUMED` registra o uso da autorização ao iniciar um único despacho, não sucesso nem conclusão da execução. Validade é conferida ao decidir e imediatamente antes de consumir/encaminhar. Ao vencer, uma solicitação ainda `PENDING` ou `APPROVED` torna-se `EXPIRED`; uma decisão `REJECTED`, `EXPIRED`, `INVALIDATED` ou `CONSUMED` não pode voltar a `PENDING`/`APPROVED`.
+
+Consumo deve ser indivisível no nível de requisito: solicitações concorrentes para a mesma Approval/operation disputam um único uso; exatamente uma pode obter a autorização para criar/despachar seu run. As demais são recusadas como replay/conflito, não criam despacho e geram evento de auditoria. A associação compara operation ID, task/workspace, identidade/escopo e hash da representação canônica dos parâmetros efetivos, além da validade e versão/regra de política aplicável. Qualquer diferença ou alteração após a decisão invalida a Approval; não se “atualiza” a aprovação existente.
+
+O Backend registra/consome a aprovação antes de iniciar a chamada externa ao Agent para que falhas e concorrência não permitam replay. Se o envio falhar comprovadamente antes do despacho, se o Agent rejeitar, ou se a resposta se perder após possível recebimento, a aprovação continua `CONSUMED`; o run registra falha conhecida ou `INDETERMINATE` conforme a evidência. Não reenviar usando a mesma Approval. Uma nova tentativa exige reconciliação do run anterior, nova operation ID quando representar nova operação, nova avaliação de política e nova aprovação humana se exigida. O Agent/Executor continua revalidando autorização e parâmetros; detalhes de confirmação, idempotência e reconciliação entre serviços são pendentes para Plan. Nenhuma dessas transições faz a Approval executar comando.
 
 ### FR-206 — Execuções
 
 O Backend deve criar e acompanhar registros de execução para operações autorizadas enviadas ao Execution Agent, com operation ID, workspace, executável/argumentos estruturados, limites, referências a aprovação/regra, início/fim, resultado, exit code/timeout/cancelamento e referência protegida de saída. Não compor shell livre nem executar PowerShell no Backend. Falha ou perda de resposta pode resultar em estado indeterminado que exige reconciliação, sem retry automático inseguro.
 
+Estados conceituais do run: `DISPATCH_PENDING`, `DISPATCHED`, `RUNNING`, `SUCCEEDED`, `FAILED`, `CANCEL_REQUESTED`, `CANCELLED` e `INDETERMINATE`. A progressão para `DISPATCHED`/`RUNNING` requer evidência de aceite/início pelo Agent; resposta perdida após possível envio leva a `INDETERMINATE`. `CANCEL_REQUESTED` não significa `CANCELLED`; só confirmação de cessação permite o estado terminal. `SUCCEEDED`, `FAILED` e `CANCELLED` são terminais. Corrigir ou repetir uma operação cria novo run e nova autorização quando exigida; nunca reabrir/reutilizar uma aprovação consumida. Protocolo de confirmação e reconciliação do Agent permanece pendente de Plan/validação de integração.
+
 ### FR-207 — Auditoria
 
 Registrar eventos de segurança e domínio relevantes: autenticação/revogação, mudanças de estado, solicitações, avaliação de política, decisão humana, encaminhamento, resultado de execução, erros de integração e alterações de configuração. Evento inclui ator/componente, ação, objeto, horário UTC, correlation ID, resultado e dados minimizados. Segredos e conteúdo integral sensível são excluídos. Auditoria deve ser append-oriented e não alterável por clientes comuns; retenção, integridade criptográfica e exportação são decisões pendentes.
+
+Para cada operação, os eventos correlacionados devem permitir reconstruir, em ordem temporal, a solicitação de origem (IDs de prompt/task/thread e origem autenticada; conteúdo sensível não precisa ser copiado), operation ID, workspace, identidade solicitante, regra/versão avaliada, classificação (`ALLOWLIST`, `REQUIRE_APPROVAL`, `DENY` ou desconhecida), hash dos parâmetros efetivos avaliados, decisão humana/ator/horário quando houver, validade/consumo, tentativa de encaminhamento ao Agent, reconhecimento ou incerteza do despacho e resultado final do Executor (incluindo falha/timeout/exit code e referência protegida à saída). `correlation_id` é propagado entre componentes e cada tentativa de despacho tem identificador próprio; ausência de confirmação deve ser registrada como desconhecida, não presumida como sucesso/falha.
+
+Imutabilidade lógica exige que eventos confirmados não sejam editados nem removidos por operações normais do domínio; correções são novos eventos que referenciam o evento corrigido. Leitura/exportação é restrita a clientes autorizados e registrada; clientes não podem alterar nem apagar trilha. Logs operacionais e payloads de auditoria aplicam minimização e nunca armazenam credenciais ou prompt/saída integral por padrão. Modelo de permissões administrativas, retenção/expurgo, backup, detecção de adulteração e integridade criptográfica permanecem decisões para Plan.
 
 ### FR-208 — Configurações
 
@@ -130,16 +179,32 @@ Modelo inicial não definitivo; nomes abaixo representam entidades lógicas, nã
 |---|---|---|
 | `workspaces` | ID, label, raiz canonicalizada, estado, criação/alteração | 1:N prompts e tasks; raiz validada; inativação impede novas tasks, preservando histórico |
 | `prompts` | ID, workspace, origem, conteúdo pequeno ou referência gerenciada, hash, tamanho, estado, timestamps | N:1 workspace; 1:N tasks/retries explícitos; arquivo contido na raiz gerenciada; estados incoming/processing/completed/failed |
-| `tasks` | ID, workspace, prompt, estado, idempotency key, erro resumido, timestamps | N:1 workspace/prompt; 1:N threads, approvals, runs; transições controladas e auditadas |
-| `codex_threads` | ID interno, task, ID externo, versão/protocolo, estado, timestamps | N:1 task; IDs externos tratados como dados; ciclo controlado pelo Adapter |
-| `approvals` | ID, task, operation ID, parâmetros/hash, classificação/regra, solicitante, decisão/decisor, validade e uso | N:1 task; no máximo uma execução autorizada; uso único, terminal, parâmetros imutáveis após decisão |
+| `tasks` | ID, workspace, prompt, estado, idempotency key, `retry_of_task_id` opcional, erro resumido, timestamps | N:1 workspace/prompt; 1:N threads, approvals, runs; transições da matriz FR-203; retry é nova Task |
+| `codex_threads` | ID interno, task exclusiva, ID externo, versão/protocolo, estado, timestamps | N:1 task sem reatribuição; uma thread não atravessa tasks; ciclo controlado pelo Adapter |
+| `approvals` | ID, task, operation ID, hash dos parâmetros, regra/versão, solicitante, estado/decisor, validade, consumo e run associado | N:1 task; estados FR-205; consumo único; no máximo um run/despacho; parâmetros vinculados e imutáveis |
 | `execution_runs` | ID, task/approval, operation ID, workspace, executável/args estruturados, limites, estado, timestamps, resultado e referência de saída | N:1 task; approval opcional apenas quando ALLOWLIST aplicável; autorização deve corresponder exatamente à operação |
 | `audit_events` | ID, ator, tipo, objeto, decisão/resultado, correlation ID, UTC, payload minimizado | Associada por referência de objeto/correlação; append-oriented; sem credenciais ou prompt integral |
 | `agent_settings` | ID, chave/configuração não secreta, escopo instalação, referência de segredo, timestamps | Sem segredo em claro; alterações validadas e auditadas |
 
-Cardinalidades principais: workspace 1:N prompts/tasks; prompt 1:N tasks por retry explícito; task 1:N codex_threads/approvals/execution_runs; approval autoriza no máximo um run; audit_events correlaciona múltiplos objetos sem impor exclusão em cascata. Uma task pode não ter thread ou run se falhar antes desses passos.
+Cardinalidades principais: workspace 1:N prompts/tasks; prompt 1:N tasks por retry explícito; task 1:N codex_threads/approvals/execution_runs; uma thread pertence a uma única task; approval autoriza no máximo um despacho/run; audit_events correlaciona múltiplos objetos sem impor exclusão em cascata. Uma task pode não ter thread ou run se falhar antes desses passos. Histórico de tentativas mantém tasks anteriores e liga cada retry explicitamente à task precedente, sem reuso da Approval ou da thread.
 
-Invariantes transacionais: transição de task e evento correspondente devem ser atômicos quando no mesmo banco; decisão de aprovação, consumo de uso único e criação do run devem impedir corrida/replay; evento WebSocket só é publicado após persistência confirmada. Coordenação com filesystem exige staging/reconciliação, pois DB e filesystem não compartilham transação. Exclusão lógica, retenção, expurgo, backup, criptografia em repouso e integridade da auditoria permanecem pendentes de política.
+Invariantes transacionais: transição de task e evento correspondente devem ser atômicos quando no mesmo banco; decisão de aprovação, consumo de uso único e criação do run devem impedir corrida/replay; evento WebSocket só é publicado após persistência confirmada. Coordenação com filesystem exige estados de integridade e reconciliação, pois DB e filesystem não compartilham transação. Exclusão lógica, retenção, expurgo, backup, criptografia em repouso e integridade da auditoria permanecem pendentes de política.
+
+#### Integridade entre PostgreSQL e filesystem
+
+Metadados do prompt e conteúdo em arquivo formam um único recurso lógico sem transação distribuída presumida. O sistema distingue o estado do ciclo do prompt (`incoming`, `processing`, `completed`, `failed`) de `content_integrity`: `PENDING_WRITE`, `AVAILABLE`, `WRITE_INCOMPLETE`, `MISSING`, `HASH_MISMATCH`, `INVALID_REFERENCE` e `ORPHANED`. Apenas `AVAILABLE`, com referência contida na raiz gerenciada e hash/tamanho conferidos, pode ser lido ou encaminhado ao Codex. Os nomes de estado são conceituais; schema e transições físicas são de Plan.
+
+| Condição observada | Comportamento obrigatório nesta especificação |
+|---|---|
+| Arquivo criado, mas nenhum registro PostgreSQL confirmado | Não processar nem associar automaticamente. Tratar como artefato órfão/quarentenável; registrar diagnóstico seguro. Política e prazo de limpeza ficam para Plan. |
+| Registro confirmado, mas arquivo não encontrado/indisponível | Marcar conteúdo `MISSING`, bloquear leitura/encaminhamento e manter metadados/histórico. Restaurar somente conteúdo cuja identidade/hash sejam verificados; não substituir silenciosamente. |
+| Interrupção durante gravação | Não marcar `AVAILABLE` nem liberar task; registrar `WRITE_INCOMPLETE`/falha recuperável. Conteúdo parcial não é prompt utilizável e exige reconciliação antes de retomar. |
+| Arquivo alterado externamente | Detectar na verificação de integridade; marcar `HASH_MISMATCH`, impedir uso e preservar evidência. Alteração cria novo conteúdo/revisão explicitamente identificada; não sobrescrever nem aprovar silenciosamente. |
+| Hash divergente do valor persistido | Tratar como corrupção/adulteração ou inconsistência: `HASH_MISMATCH`, bloquear execução, auditar IDs/hash esperado e observado sem expor conteúdo, exigir reconciliação. |
+| Arquivo sem referência/registro válido | Diagnosticar como órfão operacional (`ORPHANED`), isolar de filas e impedir processamento. Não inferir workspace, prompt ou aprovação pelo caminho/nome. |
+| Referência armazenada inválida, fora da raiz, não canonicalizável ou apontando a tipo inesperado | Marcar `INVALID_REFERENCE`, não abrir o alvo nem tentar fallback; registrar evento e exigir correção/recriação autorizada. |
+
+As verificações não podem seguir caminho fornecido pelo prompt nem confiar somente no nome do arquivo. Uma inconsistência não deve ser “consertada” apagando metadados ou recalculando silenciosamente o hash esperado. Staging, ordenação exata de commits/movimentos, varredura e janela de órfãos, reconciliação, quarentena, compensação, outbox e algoritmo de hash são decisões para Plan; este documento define resultados fail-closed, não a implementação técnica.
 
 Índices conceituais: chaves primárias; unicidade por ID externo de thread dentro do escopo definido; lookup por workspace/estado e task/estado; operação/aprovação pendente e validade; correlation ID e timestamps para auditoria; chaves idempotentes com escopo. Colunas, seletividade, índices compostos, concorrência e particionamento serão justificados em Plan com base em consultas previstas.
 
@@ -193,11 +258,11 @@ Critérios **documentais**, verificáveis nesta Specify:
 | ID | Critério documental |
 |---|---|
 | T02-S-001 | Módulos Backend e limites de responsabilidade estão definidos sem transferir execução PowerShell ao Backend. |
-| T02-S-002 | Workspaces, prompts, tasks e codex_threads têm requisitos de ciclo de vida e relações descritos. |
-| T02-S-003 | Aprovações distinguem ALLOWLIST, REQUIRE_APPROVAL, DENY e desconhecido; vínculo por operação/uso único está especificado. |
-| T02-S-004 | Execution Runs registram operações encaminhadas ao Agent e deixam explícito que Backend não executa comandos. |
-| T02-S-005 | Auditoria e Agent Settings especificam minimização e exclusão de segredos em claro. |
-| T02-S-006 | Modelo conceitual cobre as oito entidades iniciais, relações, invariantes, ciclo de vida, índices conceituais e retenção pendente. |
+| T02-S-002 | Workspaces e prompts têm ciclo de vida; Tasks têm matriz explícita de transições, reconciliação, retry não automático; Threads pertencem exclusivamente a uma Task. |
+| T02-S-003 | Aprovações distinguem ALLOWLIST, REQUIRE_APPROVAL, DENY e desconhecido; estados, decisão versus consumo, validade, concorrência e replay estão definidos. |
+| T02-S-004 | Execution Runs registram despacho e resultado/indeterminação; Backend não executa comandos e falha de encaminhamento não permite reutilizar autorização. |
+| T02-S-005 | Auditoria permite reconstruir ciclo da operação e Agent Settings exclui segredos em claro; imutabilidade lógica e acesso são especificados. |
+| T02-S-006 | Modelo conceitual cobre oito entidades, relações, invariantes, ciclo de vida, índices conceituais, estados de integridade DB/filesystem e retenção pendente. |
 | T02-S-007 | Contratos e integrações REST/eventos e quatro componentes consumidores/provedores estão descritos, incluindo autenticação e limites. |
 | T02-S-008 | Segurança preserva T-01: loopback, auth por canal, deny-by-default e execução exclusivamente mediada pelo Executor. |
 | T02-S-009 | Erros, transações, consistência DB/filesystem, observabilidade e estratégia de teste estão especificados ou marcados como decisão de Plan. |
