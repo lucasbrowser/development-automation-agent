@@ -1,6 +1,6 @@
 # Tarefas T-01
 
-**Estado da T-01:** IN PROGRESS — DOCUMENTATION  
+**Estado da T-01:** COMPLETED — APPROVED
 **T-02:** NOT STARTED
 
 | ID | Tarefa | Evidência | Estado |
@@ -14,10 +14,10 @@
 | T01-07 | Documentar estrutura de diretórios | README.md, spec.md | Concluída |
 | T01-08 | Elaborar instruções para agentes | AGENTS.md | Concluída |
 | T01-09 | Atualizar README preservando conteúdo válido | README.md | Concluída |
-| T01-10 | Revisar consistência e critérios | validation.md | Aguardando nova auditoria e validação humana |
+| T01-10 | Revisar consistência e critérios | validation.md | Concluída; quarta auditoria APPROVE e encerramento humano registrado |
 
-Conclusão das tarefas documentais não representa início ou autorização de T-02.
+Conclusão das tarefas documentais encerrou T-01 após aprovação humana registrada no ledger; não representa autorização para iniciar T-02.
 
 ## Gate de etapa
 
-O registro canônico de decisões de encerramento/início é `validation.md`; não manter cópias divergentes em README ou ADRs. T-01 só encerra com aprovação explícita do usuário registrada ali após evidências e auditoria. T-02 só inicia com autorização explícita e independente, também registrada ali. No estado atual, nenhuma dessas decisões finais foi registrada: T-01 segue em andamento e T-02 `NOT STARTED`.
+O registro canônico de decisões de encerramento/início é `validation.md`; não manter cópias divergentes em README ou ADRs. T-01 está encerrada com aprovação explícita registrada ali após evidências e auditoria. T-02 só inicia com autorização explícita e independente, também registrada ali. No estado atual, essa autorização não foi concedida; T-02 permanece `NOT STARTED`.

@@ -2,9 +2,9 @@
 
 **Arquitetura:** APPROVED  
 **Especificação T-01:** APPROVED  
-**T-01:** IN PROGRESS — DOCUMENTATION  
+**T-01:** COMPLETED — APPROVED
 **T-02:** NOT STARTED  
-**Natureza desta revisão:** verificação documental; não é aprovação humana nem declaração de conclusão.
+**Natureza do registro atual:** aprovação humana explícita de encerramento da T-01, registrada em 08/12/2026. Esta decisão não autoriza T-02.
 
 ## Registro canônico de decisões de etapa
 
@@ -12,8 +12,18 @@ Este arquivo é o único ledger de controle SDD para evidências, recomendação
 
 | Etapa | Critérios/evidências | Auditoria independente | Decisão explícita do usuário para encerrar | Autorização explícita para próxima etapa | Estado |
 |---|---|---|---|---|---|
-| T-01 | AC-001–AC-010, matriz abaixo | Auditorias 1, 2 e 3: REVISE; correção pontual do ADR-006 registrada; quarta auditoria independente pendente | Pendente — nenhuma aprovação de encerramento registrada | Não aplicável até encerramento aprovado; T-02 requer decisão independente | IN PROGRESS — DOCUMENTATION |
-| T-02 | Critérios próprios a definir | Não iniciada | Não aplicável | Pendente — autorização independente não registrada | NOT STARTED |
+| T-01 | AC-001–AC-010, matriz abaixo | Auditorias 1, 2 e 3: REVISE; quarta auditoria independente: APPROVE | APPROVED — aprovação humana explícita em 08/12/2026; encerramento formal da etapa | Não concedida; T-02 requer decisão independente | COMPLETED — APPROVED |
+| T-02 | Critérios próprios a definir | Não iniciada | Não aplicável | NÃO CONCEDIDA — exige autorização explícita independente | NOT STARTED |
+
+### Decisão humana de encerramento
+
+- **Etapa:** T-01 — Architecture and Technical Foundation.
+- **Decisão:** `APPROVED` — encerramento aprovado.
+- **Natureza:** aprovação humana explícita do usuário.
+- **Data:** 08/12/2026.
+- **Auditoria independente final:** quarta auditoria, recomendação `APPROVE`.
+- **Critérios:** AC-001 a AC-010 aprovados documentalmente (`PASS`).
+- **Efeito:** encerra formalmente a T-01. Não constitui autorização para iniciar T-02, que permanece `NOT STARTED`; autorização para T-02 **NÃO CONCEDIDA**.
 
 ### Procedimento obrigatório
 
@@ -71,6 +81,7 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 - Correções desta rodada registradas em `spec.md`, `docs/architecture.md`, `docs/security.md`, `docs/workflow.md`, ADR-007/008 e neste ledger: Backend Core passa a ser o cliente autenticado do Agent; Adapter não tem credencial de execução; diagrama removido e refeito sem nó duplicado. Histórico das recomendações anteriores permanece registrado.
 - Terceira auditoria independente recomendou `REVISE` devido à ambiguidade residual em ADR-006 sobre quem encaminhava a operação ao Executor.
 - Correção pontual desta rodada: ADR-006 especifica que Backend Core é o único encaminhador autenticado ao Agent; decisão positiva apenas autoriza prosseguir; Adapter só recebe estado, não encaminha nem executa; Executor revalida e executa exclusivamente. AC-002, AC-003 e AC-010 foram reavaliados com referência explícita a ADR-006.
-- Quarta auditoria independente ainda pendente; esta avaliação documental não encerra T-01 e não aprova T-02.
+- Quarta auditoria independente recomendou `APPROVE`; AC-001 a AC-010 foram confirmados como `PASS` documental.
+- Em 08/12/2026, o usuário concedeu aprovação humana explícita para encerrar a T-01. Este registro formaliza a decisão e encerra a etapa; não autoriza T-02.
 
-**Estado resultante:** T-01 IN PROGRESS — DOCUMENTATION, aguardando nova auditoria e validação humana. T-02 NOT STARTED.
+**Estado resultante:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 NOT STARTED; autorização para iniciar T-02 NÃO CONCEDIDA.

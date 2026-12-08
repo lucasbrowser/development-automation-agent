@@ -1,6 +1,6 @@
 # Plano T-01 — Documentação arquitetural
 
-**Estado:** IN PROGRESS — DOCUMENTATION  
+**Estado:** COMPLETED — APPROVED
 **Arquitetura/especificação:** APPROVED  
 **T-02:** NOT STARTED
 
@@ -19,11 +19,11 @@ Concluir especificação técnica revisável, com contratos, políticas, persist
 7. Registrar ADRs 001–009 e relações entre decisões.
 8. Atualizar AGENTS.md, README, arquitetura, segurança e workflow.
 9. Rastrear requisitos e verificar consistência cruzada; registrar pendências.
-10. Submeter documentação completa à validação final humana. Não iniciar T-02 automaticamente.
+10. Registrar validação documental e decisão humana explícita de encerramento em `validation.md`. Não iniciar T-02 automaticamente.
 
 ## Gate SDD obrigatório
 
-`specs/T-01-architecture/validation.md` é o registro canônico de controle da etapa. Para encerrar T-01, todos os critérios obrigatórios precisam de evidência e uma auditoria pode recomendar `APPROVE`, mas somente decisão explícita do usuário registrada nesse artefato encerra a etapa. Iniciar T-02 é decisão independente: exige autorização explícita registrada separadamente, após o encerramento aprovado de T-01. Recomendação ou aprovação de uma etapa não inicia a seguinte. Sem esses registros, T-01 permanece em andamento e T-02 `NOT STARTED`.
+`specs/T-01-architecture/validation.md` é o registro canônico de controle da etapa. T-01 foi encerrada por decisão explícita do usuário registrada nesse artefato após evidências e auditoria. Iniciar T-02 é decisão independente: exige autorização explícita registrada separadamente, após o encerramento aprovado de T-01. Recomendação ou aprovação de uma etapa não inicia a seguinte. T-02 permanece `NOT STARTED` enquanto essa autorização não for registrada.
 
 ## Entregáveis
 
@@ -35,4 +35,4 @@ Código executável, dependências, banco ou migrations, integração real, test
 
 ## Critério de saída
 
-Todos os critérios AC-001–AC-010 possuem evidência documental registrada em `validation.md`; estados coerentes; nenhuma pendência crítica escondida. Saída: T-01 aguardando validação final humana. T-02 continua NOT STARTED.
+Todos os critérios AC-001–AC-010 possuem evidência documental registrada em `validation.md`; estados coerentes; nenhuma pendência crítica escondida. Saída alcançada: T-01 COMPLETED — APPROVED por decisão humana explícita registrada no ledger. T-02 continua NOT STARTED e sem autorização para iniciar.

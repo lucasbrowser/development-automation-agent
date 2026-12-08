@@ -6,7 +6,7 @@
 **Plataforma inicial:** Windows 10  
 **Arquitetura:** APPROVED  
 **Especificação:** APPROVED  
-**T-01:** IN PROGRESS — DOCUMENTATION  
+**T-01:** COMPLETED — APPROVED
 **T-02:** NOT STARTED
 
 ## 1. Objetivo
@@ -85,4 +85,4 @@ Entidades e relações conceituais constam em [docs/architecture.md](../../docs/
 
 ## 10. Estados e critérios de conclusão
 
-A aprovação original permanece válida. Estado corrente: arquitetura/especificação APPROVED; T-01 IN PROGRESS — DOCUMENTATION; T-02 NOT STARTED. T-01 fica pronta para validação humana após cumprir AC-001 a AC-010 em [validation.md](validation.md). Aprovação humana final da entrega documental não inicia T-02 automaticamente.
+Aprovação humana explícita em 08/12/2026 encerrou formalmente a T-01 após AC-001 a AC-010 receberem PASS documental e a quarta auditoria recomendar APPROVE; o registro canônico está em [validation.md](validation.md). Estado corrente: arquitetura/especificação APPROVED; T-01 COMPLETED — APPROVED; T-02 NOT STARTED. A autorização para iniciar T-02 não foi concedida e exige decisão independente; o encerramento da T-01 não inicia T-02 automaticamente.

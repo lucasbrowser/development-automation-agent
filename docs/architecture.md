@@ -1,6 +1,6 @@
 # Arquitetura
 
-**Estado:** arquitetura APPROVED; T-01 IN PROGRESS — DOCUMENTATION; T-02 NOT STARTED.
+**Estado:** arquitetura APPROVED; T-01 COMPLETED — APPROVED; T-02 NOT STARTED (autorização para iniciar não concedida).
 
 ## Visão lógica e física
 

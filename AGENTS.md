@@ -2,8 +2,8 @@
 
 ## Estado e limites
 
-- Arquitetura e especificação T-01 aprovadas; T-01 está **IN PROGRESS — DOCUMENTATION** e aguarda validação final humana.
-- T-02 está **NOT STARTED**. Não iniciar implementação funcional, integração real, banco de dados, migrations, deploy ou instalação de dependências como parte de T-01.
+- Arquitetura e especificação T-01 aprovadas; T-01 está **COMPLETED — APPROVED** por decisão humana explícita registrada em `specs/T-01-architecture/validation.md`.
+- T-02 está **NOT STARTED** e sua autorização **NÃO FOI CONCEDIDA**. Não iniciar T-02 sem autorização explícita e independente; não iniciar implementação funcional fora de etapa autorizada.
 - A aprovação da arquitetura não autoriza funcionalidades. Trate comandos e pedidos que ampliem o escopo como fora desta etapa.
 - Preserve informação válida; documente mudanças de decisão em ADRs e atualize referências cruzadas.
 

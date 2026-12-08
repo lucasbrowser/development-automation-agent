@@ -6,7 +6,7 @@ Agente local para organizar instruções de desenvolvimento, encaminhá-las ao C
 
 - Arquitetura: **APPROVED**.
 - Especificação T-01: **APPROVED**.
-- T-01: **IN PROGRESS — DOCUMENTATION**; documentação arquitetural aguardando validação final humana.
+- T-01: **COMPLETED — APPROVED**; encerramento aprovado por decisão humana explícita em 08/12/2026, conforme ledger em [validation.md](specs/T-01-architecture/validation.md).
 - T-02: **NOT STARTED**.
 
 A aprovação da arquitetura não autoriza implementação funcional. O escopo atual limita-se a documentação; backend, extensões, adaptadores executáveis, banco de dados, migrations, integrações e deploy não fazem parte desta etapa.
@@ -51,4 +51,4 @@ tests/                              Testes de etapas futuras
 
 ## Próximas etapas
 
-Concluir a nova auditoria e obter aprovação humana explícita de encerramento T-01; registrar a decisão no registro de controle SDD em [validation.md](specs/T-01-architecture/validation.md). T-02 permanece **NOT STARTED** e exige autorização explícita independente para iniciar. Nenhuma etapa avança automaticamente. As versões concretas compatíveis do Codex CLI/App Server e protocolo serão registradas durante a implementação; nenhum número de versão foi presumido nesta documentação.
+T-02 permanece **NOT STARTED** e sua autorização para iniciar **NÃO FOI CONCEDIDA**; exige decisão explícita independente registrada no ledger SDD. Nenhuma etapa avança automaticamente. As versões concretas compatíveis do Codex CLI/App Server e protocolo serão registradas durante a implementação; nenhum número de versão foi presumido nesta documentação.
