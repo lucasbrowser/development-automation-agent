@@ -12,7 +12,7 @@ Este arquivo é o único ledger de controle SDD para evidências, recomendação
 
 | Etapa | Critérios/evidências | Auditoria independente | Decisão explícita do usuário para encerrar | Autorização explícita para próxima etapa | Estado |
 |---|---|---|---|---|---|
-| T-01 | AC-001–AC-010, matriz abaixo | Primeira auditoria: REVISE; segunda auditoria: REVISE; correções finais documentadas; terceira auditoria independente pendente | Pendente — nenhuma aprovação de encerramento registrada | Não aplicável até encerramento aprovado; T-02 requer decisão independente | IN PROGRESS — DOCUMENTATION |
+| T-01 | AC-001–AC-010, matriz abaixo | Auditorias 1, 2 e 3: REVISE; correção pontual do ADR-006 registrada; quarta auditoria independente pendente | Pendente — nenhuma aprovação de encerramento registrada | Não aplicável até encerramento aprovado; T-02 requer decisão independente | IN PROGRESS — DOCUMENTATION |
 | T-02 | Critérios próprios a definir | Não iniciada | Não aplicável | Pendente — autorização independente não registrada | NOT STARTED |
 
 ### Procedimento obrigatório
@@ -30,15 +30,15 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 | ID | Critério | Evidências concretas | Resultado | Justificativa / correção |
 |---|---|---|---|---|
 | AC-001 | Arquitetura documentada | `spec.md` §§3–4; `docs/architecture.md` §§Visão lógica e física, Contratos de comunicação, Execução mediada | PASS — documental | Backend Core é cliente autenticado do Agent, Adapter não tem credencial de execução e retorno Codex é condicionado a capacidade suportada; esta é especificação, não implementação. |
-| AC-002 | Responsabilidades dos componentes definidas | `spec.md` §3; `docs/architecture.md` §Responsabilidades; ADR-007 | PASS — documental | Backend encaminha; Adapter não executa; Agent autentica Backend; Executor é o único executor PowerShell. |
-| AC-003 | Fluxos de comunicação documentados | `spec.md` §4; `docs/architecture.md` §§Contratos de comunicação e Execução mediada; `docs/workflow.md` §Aprovações e §Execução local estruturada | PASS — documental | Diagrama e sequência textual mostram política, aprovação condicional, execução e retorno sem nó duplicado. Compatibilidade Codex continua condicionada à validação futura. |
+| AC-002 | Responsabilidades dos componentes definidas | `spec.md` §3; `docs/architecture.md` §Responsabilidades; ADR-006 §Consequências; ADR-007 §Decisão | PASS — documental | Backend Core é o único encaminhador ao Agent; Adapter não tem credencial de execução nem executa; Agent autentica Backend; Executor é o único executor PowerShell. |
+| AC-003 | Fluxos de comunicação documentados | `spec.md` §4; `docs/architecture.md` §§Contratos de comunicação e Execução mediada; `docs/workflow.md` §Aprovações e §Execução local estruturada; ADR-006 §Consequências | PASS — documental | Decisão, encaminhamento Backend→Agent, execução e retorno estão alinhados; diagrama sem nó duplicado. Compatibilidade Codex continua condicionada à validação futura. |
 | AC-004 | Política de segurança especificada | `spec.md` §5; `docs/security.md` §§Limite de rede e autenticação por canal, Política de ações, Execução e workspaces; ADR-006–008 | PASS | Least privilege, loopback, autenticação, validação, deny-by-default, auditoria e limites do executor especificados. |
 | AC-005 | Estratégia de aprovação definida | `spec.md` §5; `docs/workflow.md` §Aprovações; `docs/architecture.md` §Execução mediada; ADR-006/007 | PASS | Aprovação humana e decisão de política separam-se da execução. Autorização positiva encaminha operação ao Executor; App Server não executa por caminho alternativo. |
 | AC-006 | Estrutura do projeto documentada | `README.md` §Estrutura planejada; `spec.md` §9 | PASS | Estrutura e finalidade dos diretórios estão registradas como plano, sem alegar implementação. |
 | AC-007 | ADRs registrados | `docs/decisions/README.md`; ADR-001 a ADR-009 | PASS | Nove decisões constam do índice; ADR-004/006/007/008 foram alinhados ao fluxo e canais atualizados. |
 | AC-008 | AGENTS.md definido | `AGENTS.md` §§Estado e limites, Segurança arquitetural obrigatória, Documentação | PASS | Limites de implementação, canais autenticados e gate SDD são instruções explícitas. |
 | AC-009 | README atualizado | `README.md` §§Estado do projeto, Arquitetura prevista, Próximas etapas | PASS | Mantém título e identifica estado atual, canais e exigências de aprovação separada. |
-| AC-010 | Documentação revisada sem contradições conhecidas | `AGENTS.md`; `README.md`; `spec.md`; `plan.md`; `tasks.md`; `docs/architecture.md`; `docs/security.md`; `docs/workflow.md`; ADR-001–009; este ledger | PASS — documental | Checagem cruzada nesta correção: Backend Core é único cliente autenticado do Agent; Adapter não tem credencial de execução; diagrama e texto concordam; estados/gate são consistentes. Não representa implementação ou aprovação humana. |
+| AC-010 | Documentação revisada sem contradições conhecidas | `AGENTS.md`; `README.md`; `spec.md`; `plan.md`; `tasks.md`; `docs/architecture.md`; `docs/security.md`; `docs/workflow.md`; ADR-001–009; este ledger | PASS — documental | Inspeção após correção pontual: ADR-006 identifica Backend Core como único encaminhador ao Agent; decisão é autorização, não execução; Adapter só recebe estado, sem credencial/encaminhamento de execução. Fluxo, canais, diagrama e estados concordam. Não representa implementação ou aprovação humana. |
 
 ## Rastreabilidade FR/NFR
 
@@ -69,6 +69,8 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 - Auditoria documental independente anterior recomendou `REVISE`, citando ambiguidade entre aprovação Codex e execução do Executor, abrangência da regra de autenticação e falta de gate SDD explícito.
 - Segunda auditoria independente recomendou `REVISE` por indefinição do cliente autenticado do Execution Agent e nó duplicado no diagrama do workflow.
 - Correções desta rodada registradas em `spec.md`, `docs/architecture.md`, `docs/security.md`, `docs/workflow.md`, ADR-007/008 e neste ledger: Backend Core passa a ser o cliente autenticado do Agent; Adapter não tem credencial de execução; diagrama removido e refeito sem nó duplicado. Histórico das recomendações anteriores permanece registrado.
-- A terceira auditoria independente ainda está pendente; esta matriz registra evidência documental revisada, não encerra T-01 nem aprova T-02.
+- Terceira auditoria independente recomendou `REVISE` devido à ambiguidade residual em ADR-006 sobre quem encaminhava a operação ao Executor.
+- Correção pontual desta rodada: ADR-006 especifica que Backend Core é o único encaminhador autenticado ao Agent; decisão positiva apenas autoriza prosseguir; Adapter só recebe estado, não encaminha nem executa; Executor revalida e executa exclusivamente. AC-002, AC-003 e AC-010 foram reavaliados com referência explícita a ADR-006.
+- Quarta auditoria independente ainda pendente; esta avaliação documental não encerra T-01 e não aprova T-02.
 
 **Estado resultante:** T-01 IN PROGRESS — DOCUMENTATION, aguardando nova auditoria e validação humana. T-02 NOT STARTED.
