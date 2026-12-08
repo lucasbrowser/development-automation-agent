@@ -7,9 +7,9 @@ Agente local para organizar instruções de desenvolvimento, encaminhá-las ao C
 - Arquitetura: **APPROVED**.
 - Especificação T-01: **APPROVED**.
 - T-01: **COMPLETED — APPROVED**; encerramento aprovado por decisão humana explícita em 08/12/2026, conforme ledger em [validation.md](specs/T-01-architecture/validation.md).
-- T-02: **NOT STARTED**.
+- T-02: **IN PROGRESS — SPECIFICATION**; autorização limitada à fase Specify. Plan, Tasks e Implement permanecem **NOT STARTED**.
 
-A aprovação da arquitetura não autoriza implementação funcional. O escopo atual limita-se a documentação; backend, extensões, adaptadores executáveis, banco de dados, migrations, integrações e deploy não fazem parte desta etapa.
+A aprovação da arquitetura não autoriza implementação funcional. O escopo autorizado da T-02 limita-se à elaboração da especificação; backend, extensões, adaptadores executáveis, banco de dados, migrations, integrações e deploy não fazem parte desta fase.
 
 ## Arquitetura prevista
 
@@ -32,6 +32,7 @@ browser-extension/                 Transferência explícita de prompts
 docs/                              Arquitetura, segurança e fluxo
 docs/decisions/                    ADRs
 specs/T-01-architecture/            Especificação, plano, tarefas e validação
+specs/T-02-backend-database/         Especificação, plano, tarefas e validação da T-02
 prompts/{incoming,processing,completed,failed}/ Conteúdo de prompts
 scripts/powershell/                 Scripts operacionais revisáveis
 tests/                              Testes de etapas futuras
@@ -43,6 +44,7 @@ tests/                              Testes de etapas futuras
 - [Plano T-01](specs/T-01-architecture/plan.md)
 - [Tarefas T-01](specs/T-01-architecture/tasks.md)
 - [Validação T-01](specs/T-01-architecture/validation.md)
+- [Especificação T-02](specs/T-02-backend-database/spec.md)
 - [Arquitetura](docs/architecture.md)
 - [Segurança](docs/security.md)
 - [Fluxo de trabalho](docs/workflow.md)
@@ -51,4 +53,4 @@ tests/                              Testes de etapas futuras
 
 ## Próximas etapas
 
-T-02 permanece **NOT STARTED** e sua autorização para iniciar **NÃO FOI CONCEDIDA**; exige decisão explícita independente registrada no ledger SDD. Nenhuma etapa avança automaticamente. As versões concretas compatíveis do Codex CLI/App Server e protocolo serão registradas durante a implementação; nenhum número de versão foi presumido nesta documentação.
+A fase Specify da T-02 está autorizada e em andamento; sua especificação será submetida à avaliação humana. Plan, Tasks e Implement permanecem **NOT STARTED** e cada transição exige aprovação explícita registrada no ledger SDD. Nenhuma etapa avança automaticamente. As versões concretas compatíveis do Codex CLI/App Server e protocolo serão registradas durante a implementação; nenhum número de versão foi presumido nesta documentação.

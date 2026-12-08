@@ -3,7 +3,7 @@
 **Arquitetura:** APPROVED  
 **Especificação T-01:** APPROVED  
 **T-01:** COMPLETED — APPROVED
-**T-02:** NOT STARTED  
+**T-02:** IN PROGRESS — SPECIFICATION
 **Natureza do registro atual:** aprovação humana explícita de encerramento da T-01, registrada em 08/12/2026. Esta decisão não autoriza T-02.
 
 ## Registro canônico de decisões de etapa
@@ -12,8 +12,8 @@ Este arquivo é o único ledger de controle SDD para evidências, recomendação
 
 | Etapa | Critérios/evidências | Auditoria independente | Decisão explícita do usuário para encerrar | Autorização explícita para próxima etapa | Estado |
 |---|---|---|---|---|---|
-| T-01 | AC-001–AC-010, matriz abaixo | Auditorias 1, 2 e 3: REVISE; quarta auditoria independente: APPROVE | APPROVED — aprovação humana explícita em 08/12/2026; encerramento formal da etapa | Não concedida; T-02 requer decisão independente | COMPLETED — APPROVED |
-| T-02 | Critérios próprios a definir | Não iniciada | Não aplicável | NÃO CONCEDIDA — exige autorização explícita independente | NOT STARTED |
+| T-01 | AC-001–AC-010, matriz abaixo | Auditorias 1, 2 e 3: REVISE; quarta auditoria independente: APPROVE | APPROVED — aprovação humana explícita em 08/12/2026; encerramento formal da etapa | Autorização posterior registrada para iniciar somente Specify da T-02 | COMPLETED — APPROVED |
+| T-02 | Especificação Backend e Banco de Dados; `specs/T-02-backend-database/spec.md` | Não iniciada | Encerramento da Specify pendente de avaliação/aprovação explícita | Usuário autorizou explicitamente somente a fase Specify; Plan, Tasks e Implement não autorizados | IN PROGRESS — SPECIFICATION |
 
 ### Decisão humana de encerramento
 
@@ -23,7 +23,7 @@ Este arquivo é o único ledger de controle SDD para evidências, recomendação
 - **Data:** 08/12/2026.
 - **Auditoria independente final:** quarta auditoria, recomendação `APPROVE`.
 - **Critérios:** AC-001 a AC-010 aprovados documentalmente (`PASS`).
-- **Efeito:** encerra formalmente a T-01. Não constitui autorização para iniciar T-02, que permanece `NOT STARTED`; autorização para T-02 **NÃO CONCEDIDA**.
+- **Efeito:** encerrou formalmente a T-01. A decisão de encerramento não autorizou por si só a T-02; autorização explícita posterior cobre somente a fase Specify, conforme registro atual abaixo. Plan, Tasks e Implement permanecem sem autorização.
 
 ### Procedimento obrigatório
 
@@ -84,4 +84,4 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 - Quarta auditoria independente recomendou `APPROVE`; AC-001 a AC-010 foram confirmados como `PASS` documental.
 - Em 08/12/2026, o usuário concedeu aprovação humana explícita para encerrar a T-01. Este registro formaliza a decisão e encerra a etapa; não autoriza T-02.
 
-**Estado resultante:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 NOT STARTED; autorização para iniciar T-02 NÃO CONCEDIDA.
+**Estado atual:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 IN PROGRESS — SPECIFICATION por autorização explícita limitada a Specify; Plan, Tasks e Implement NOT STARTED.
