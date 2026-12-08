@@ -21,10 +21,10 @@ Codex App Server
   → VS Code Extension (se REQUIRE_APPROVAL)
   → decisão humana
   → Backend (revalida política, escopo, hash e validade)
-  → Codex Adapter
-  → Codex Adapter
+  → Execution Agent (Backend Core é o cliente autenticado)
   → PowerShell Executor (somente operação autorizada)
-  → Codex Adapter (resultado)
+  → Backend Core (resultado)
+  → Codex Adapter
   → Codex App Server (somente retorno suportado pelo protocolo validado)
 ```
 
@@ -32,9 +32,9 @@ Codex App Server
 2. Adapter encaminha a operação ao Backend Core. Approval Manager envia representação normalizada ao Policy Engine. `ALLOWLIST` autoriza automaticamente somente o escopo descrito pela regra. `DENY` bloqueia. Desconhecido, erro ou inconsistência também bloqueia.
 3. `REQUIRE_APPROVAL` cria solicitação pendente e notifica VS Code autenticado. UI mostra operação, executável/parâmetros, workspace, efeitos, origem e validade. Usuário aprova/rejeita aquele operation ID e parâmetros exatos; decisão não se estende a retries ou operações futuras.
 4. Backend revalida estado pendente, validade, task/workspace ativos, parâmetros inalterados e regra vigente. Decisão é persistida e auditada. Expiração, duplicidade, alteração ou rejeição bloqueiam a execução.
-5. Para operação autorizada, Backend retorna decisão correlacionada ao Adapter. Adapter encaminha a operação estruturada ao **único PowerShell Executor**. App Server não executa PowerShell por caminho alternativo. Adapter não transforma autorização em shell ou comando livre.
-6. Executor autentica o canal/identidade e valida novamente workspace, executável, argumentos, diretório, permissões, limites e política/autorização atual. Somente então executa; operação negada, expirada ou inválida nunca executa. Retorna stdout/stderr/exit code/estado ao Adapter para auditoria e correlação.
-7. Adapter disponibiliza resultado ao fluxo Codex somente por método/resposta suportado pela versão/capacidade real validada do App Server. Esta documentação não presume nomes de métodos, capacidades nem semântica de aprovação do protocolo. Se não houver suporte para mediar execução e devolver resultado sem bypass, bloquear execução Codex desse tipo e documentar limitação para decisão humana. Não criar fallback.
+5. Para operação autorizada, Backend Core é o cliente autenticado e encaminha a operação estruturada ao Execution Agent. Adapter não possui credencial de execução nem chama o Agent para executar. App Server também não executa PowerShell por caminho alternativo.
+6. Execution Agent autentica Backend Core. Executor valida novamente identidade, workspace, executável, argumentos, diretório, permissões, limites e autorização vigente vinculada ao operation ID. Somente então executa; operação negada, expirada, inválida ou sem autorização nunca executa. Resultado retorna ao Backend Core para auditoria/correlação.
+7. Backend Core e Adapter disponibilizam resultado ao fluxo Codex somente por método/resposta suportado pela versão/capacidade real validada do App Server. Esta documentação não presume nomes de métodos, capacidades nem semântica de aprovação do protocolo. Se não houver suporte para mediar execução e devolver resultado sem bypass, bloquear execução Codex desse tipo e documentar limitação para decisão humana. Não criar fallback.
 8. Falha/timeout de decisão ou executor nunca implica aprovação. Toda solicitação, decisão e resultado é auditada. Não existe aprovação genérica para operações futuras.
 
 ## Compatibilidade Codex no início
@@ -49,7 +49,7 @@ Codex App Server
 ## Execução local estruturada
 
 1. Backend envia operação tipada após política e decisão apropriadas.
-2. Executor autentica backend, confere workspace e operação, canonicaliza caminhos, valida executável e cada argumento contra catálogo/regra.
+2. Backend Core autentica-se no Execution Agent; Agent valida sua identidade e autorização delegada. Executor confere workspace e operação, canonicaliza caminhos, valida executável e cada argumento contra catálogo/regra.
 3. Cria execução correlacionada, inicia processo sem composição de shell livre, aplica timeout/cancelamento e limites.
 4. Captura stdout/stderr, exit code, duração e estado; sanitiza segredos, guarda saída protegida e audita referência/resultado.
 5. Falha, timeout ou interrupção não repetem automaticamente ação não idempotente. Queda no meio pode deixar estado indeterminado, exigindo reconciliação.

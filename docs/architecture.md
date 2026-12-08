@@ -9,12 +9,14 @@ Aplicação local modular no Windows 10. O Backend Core Java 21 / Spring Boot é
 ```text
 Browser Bridge ── credencial limitada ─┐
 VS Code Extension ── token ────────────┼── HTTP / WebSocket ── Backend Core
-Codex Adapter ── token local ─────────┘                           │
-Execution Agent / PowerShell Executor ── canal autenticado ───────┤
+Codex Adapter ── credencial de serviço ─┘                           │
                                                                   ├── PostgreSQL / prompt filesystem
-                                                                  └── Policy Engine ↔ Approval Manager
+                                                                  ├── Policy Engine ↔ Approval Manager
+                                                                  └── canal local autenticado (Backend é cliente)
+                                                                        ↓
+                                                             Execution Agent / PowerShell Executor
 Codex Adapter ── JSON-RPC/stdio (subprocesso controlado) ── Codex App Server
-Codex Adapter ── operação aprovada estruturada ── PowerShell Executor
+Backend Core ── operação autorizada estruturada ──────────→ Execution Agent
 ```
 
 O desenho é conceitual; não declara serviços ou canais implementados. Segredos ficam fora do repositório e fora dos dados ordinários da aplicação.
@@ -25,8 +27,8 @@ O desenho é conceitual; não declara serviços ou canais implementados. Segredo
 |---|---|---|
 | Backend Core | Prompt/task lifecycle, workspaces, políticas, aprovação, auditoria, configurações e APIs locais | Não executa shell arbitrário; decisões de política no servidor |
 | VS Code Extension | Escolher workspace, mostrar tarefas/eventos, coletar confirmação, cancelar e consultar histórico | Não pode criar autorização abrangente nem ignorar backend |
-| Codex Adapter | Processo, handshake, versão/capacidades, threads, turnos, notificações, interrupção; encaminhar pedidos ao backend e decisão/resultado ao App Server pelo protocolo suportado | Não executa PowerShell nem aprova por conta própria; conteúdo Codex é não confiável |
-| Execution Agent / PowerShell Executor | Único executor de operações PowerShell solicitadas pelo Codex; validar operação estruturada, identidade, escopo, executável/args e workspace, revalidar autorização e executar com limites/captura | Sem shell irrestrito, bypass de política, elevação implícita ou caminhos externos |
+| Codex Adapter | Processo, handshake, versão/capacidades, threads, turnos, notificações, interrupção; encaminhar pedidos ao Backend Core e decisão/resultado ao App Server pelo protocolo suportado | Sem credencial de execução PowerShell; não executa comandos nem aprova por conta própria; conteúdo Codex é não confiável |
+| Execution Agent / PowerShell Executor | Único executor de operações PowerShell solicitadas pelo Codex; Backend Core é o cliente autenticado. Validar identidade do Backend Core, operação estruturada, escopo, executável/args e workspace, revalidar autorização e executar com limites/captura | Sem aceitar pedidos não autenticados, shell irrestrito, bypass de política, elevação implícita ou caminhos externos |
 | Browser Bridge | Transferir mensagem explicitamente selecionada após confirmação e seleção do workspace, com credencial própria de escopo limitado | Sem scraping irrestrito, credencial compartilhada indiscriminadamente ou envio silencioso |
 | PostgreSQL | Estado transacional, índices, relações, metadados e trilha auditável | Sem segredos em claro ou cópia obrigatória de conteúdo integral do prompt |
 | Filesystem | Conteúdo Markdown de prompts e artefatos gerenciados | Canonicalização, contenção no diretório e proteção de acesso |
@@ -36,14 +38,14 @@ O desenho é conceitual; não declara serviços ou canais implementados. Segredo
 - VS Code Extension ↔ backend: HTTP/WebSocket local com token de instalação, armazenamento protegido e escopo de cliente; validar token, origem, workspace e autorização por operação.
 - Browser Bridge ↔ backend: credencial própria ou equivalente de escopo limitado, origem validada, provisionamento/revogação definidos; não compartilhar o token amplo de instalação sem delimitação.
 - Codex Adapter ↔ backend: canal local autenticado para pedidos/resultados de decisão e tarefa.
-- Execution Agent ↔ backend/Adapter: canal local autenticado; validar identidade do cliente e restringir acesso ao serviço e diretórios autorizados.
+- Backend Core → Execution Agent: canal local autenticado; Backend Core é o cliente autorizado. Agent valida identidade do Backend Core e restringe acesso ao serviço, workspaces e diretórios permitidos. Adapter não possui credencial de execução nem chama o Agent para executar.
 - Codex Adapter ↔ App Server: JSON-RPC 2.0 sobre stdio. Adapter inicia e controla o subprocesso; pipe é protegido por controle do processo/acesso local, não por token HTTP. Risco residual: usuário/processo local comprometido pode interferir no host/pipe; permissões do processo e diretórios devem ser mínimos.
-- Adapter → PowerShell Executor: envelope estruturado com operation ID, workspace ID, executável, argumentos separados, diretório de trabalho, limites, aprovação e correlation ID. Nenhuma concatenação de comando livre. Executor revalida dados e autorização.
+- Backend Core → Execution Agent/PowerShell Executor: envelope estruturado com operation ID, workspace ID, executável, argumentos separados, diretório de trabalho, limites, decisão de política/aprovação e correlation ID. Nenhuma concatenação de comando livre. Agent autentica o Backend; Executor revalida dados e autorização.
 - Mensagens carregam schema version, IDs estáveis, timestamps UTC, estado e correlação. Comandos mutáveis devem suportar idempotência ou chave idempotente. Eventos são dicas; após reconexão, cliente consulta o estado durável.
 
 ## Execução mediada pelo Executor
 
-Para operações PowerShell solicitadas pelo Codex, o Codex App Server não executa o comando por conta própria. Fluxo obrigatório: Codex solicita → App Server encaminha ao Adapter → Adapter envia dados ao Backend Core → Policy Engine avalia → Approval Manager coleta confirmação quando necessária → backend retorna decisão ao Adapter → Adapter envia operação estruturada autorizada ao único PowerShell Executor → Executor valida novamente identidade, workspace, executável, argumentos, diretório, permissões, limites e política vigente → executa e retorna resultado → Adapter apresenta resultado ao fluxo Codex usando somente protocolo/capacidade efetivamente suportados. Negadas, expiradas, desconhecidas ou inválidas nunca chegam a execução. Adapter não converte decisão em shell livre. Se App Server não permitir mediação sem caminho alternativo de execução, bloquear esse modo e documentar a limitação para decisão humana; nenhum método ou fallback é presumido.
+Para operações PowerShell solicitadas pelo Codex, o Codex App Server não executa o comando por conta própria. Fluxo obrigatório: Codex solicita → App Server encaminha ao Adapter → Adapter envia dados ao Backend Core → Policy Engine avalia → Approval Manager coleta confirmação quando necessária → Backend Core encaminha operação estruturada autorizada ao Execution Agent como cliente autenticado → Agent valida identidade do Backend Core → Executor revalida autorização vinculada à operação, workspace, executável, argumentos, diretório, permissões e limites → executa e retorna resultado ao Backend Core → Backend Core/Adapter apresentam resultado ao fluxo Codex usando somente protocolo/capacidade efetivamente suportados. Adapter não possui credencial de execução nem executa comandos. Negadas, expiradas, desconhecidas ou inválidas nunca chegam a execução. Se App Server não permitir mediação sem caminho alternativo de execução, bloquear esse modo e documentar a limitação para decisão humana; nenhum método ou fallback é presumido.
 
 ## Compatibilidade Codex
 
