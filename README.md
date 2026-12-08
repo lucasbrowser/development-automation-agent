@@ -7,9 +7,11 @@ Agente local para organizar instruções de desenvolvimento, encaminhá-las ao C
 - Arquitetura: **APPROVED**.
 - Especificação T-01: **APPROVED**.
 - T-01: **COMPLETED — APPROVED**; encerramento aprovado por decisão humana explícita em 08/12/2026, conforme ledger em [validation.md](specs/T-01-architecture/validation.md).
-- T-02: **IN PROGRESS — SPECIFICATION**; autorização limitada à fase Specify. Plan, Tasks e Implement permanecem **NOT STARTED**.
+- T-02 Specify: **APPROVED** em 08/12/2026.
+- T-02 Plan: **IN PROGRESS — PLAN** por autorização explícita em 08/12/2026; aguarda avaliação humana.
+- T-02 Tasks e Implement: **NOT STARTED**.
 
-A aprovação da arquitetura não autoriza implementação funcional. O escopo autorizado da T-02 limita-se à elaboração da especificação; backend, extensões, adaptadores executáveis, banco de dados, migrations, integrações e deploy não fazem parte desta fase.
+A aprovação da arquitetura não autoriza implementação funcional. O escopo atualmente autorizado limita-se à elaboração do Plan da T-02; backend, extensões, adaptadores executáveis, banco de dados, migrations, integrações e deploy não fazem parte desta fase.
 
 ## Arquitetura prevista
 
@@ -45,6 +47,7 @@ tests/                              Testes de etapas futuras
 - [Tarefas T-01](specs/T-01-architecture/tasks.md)
 - [Validação T-01](specs/T-01-architecture/validation.md)
 - [Especificação T-02](specs/T-02-backend-database/spec.md)
+- [Plano T-02](specs/T-02-backend-database/plan.md)
 - [Arquitetura](docs/architecture.md)
 - [Segurança](docs/security.md)
 - [Fluxo de trabalho](docs/workflow.md)
@@ -53,4 +56,4 @@ tests/                              Testes de etapas futuras
 
 ## Próximas etapas
 
-A fase Specify da T-02 está autorizada e em andamento; sua especificação será submetida à avaliação humana. Plan, Tasks e Implement permanecem **NOT STARTED** e cada transição exige aprovação explícita registrada no ledger SDD. Nenhuma etapa avança automaticamente. As versões concretas compatíveis do Codex CLI/App Server e protocolo serão registradas durante a implementação; nenhum número de versão foi presumido nesta documentação.
+O Plan da T-02 está em elaboração e aguarda avaliação humana. Tasks e Implement permanecem **NOT STARTED**; cada transição exige aprovação explícita registrada no ledger SDD. Nenhuma etapa avança automaticamente. As versões concretas compatíveis do Codex CLI/App Server e protocolo serão registradas após validação, sem números presumidos nesta documentação.

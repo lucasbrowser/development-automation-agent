@@ -4,8 +4,8 @@
 **Área:** Backend Core e persistência  
 **Arquitetura de referência:** T-01 APPROVED  
 **T-01:** COMPLETED — APPROVED  
-**T-02:** IN PROGRESS — SPECIFICATION  
-**Plan:** NOT STARTED  
+**T-02 Specify:** APPROVED
+**T-02 Plan:** IN PROGRESS — PLAN
 **Tasks:** NOT STARTED  
 **Implement:** NOT STARTED
 
@@ -13,7 +13,7 @@
 
 Esta fase Specify define os requisitos do Backend Core Java 21/Spring Boot e sua camada de persistência PostgreSQL para o Development Automation Agent. O Backend Core é a autoridade de estado e política: recebe solicitações autenticadas dos componentes locais, coordena prompts, workspaces, tarefas, threads, aprovações e execuções mediadas, mantém auditoria e publica estado aos clientes.
 
-A autorização atual cobre somente a produção desta especificação. A especificação não autoriza Plan, Tasks, Implement, instalação de dependências, banco, migrations, endpoints executáveis, serviços ou mudanças de infraestrutura. Cada transição SDD exige aprovação humana explícita independente registrada no ledger canônico `specs/T-01-architecture/validation.md`.
+A autorização original cobriu somente a produção desta especificação. Specify foi aprovada pelo usuário em 08/12/2026 e uma autorização explícita independente iniciou a fase Plan; Tasks e Implement, instalação de dependências, banco, migrations, endpoints executáveis, serviços e mudanças de infraestrutura continuam não autorizados. Cada transição SDD exige aprovação humana explícita independente registrada no ledger canônico `specs/T-01-architecture/validation.md`.
 
 ## 2. Escopo
 
@@ -320,4 +320,4 @@ Critérios que somente podem ser verificados após fases futuras: funcionamento 
 
 ## 18. Estado SDD
 
-T-01 permanece `COMPLETED — APPROVED`. T-02 está `IN PROGRESS — SPECIFICATION` pela autorização explícita do usuário limitada a esta fase. Este documento encerra somente a elaboração da proposta de especificação e aguarda avaliação humana; não registra aprovação da Specify nem autoriza Plan. Plan, Tasks e Implement permanecem `NOT STARTED`. O ledger canônico é `specs/T-01-architecture/validation.md`.
+T-01 permanece `COMPLETED — APPROVED`. T-02 Specify foi aprovada pelo usuário em 08/12/2026; T-02 Plan está `IN PROGRESS — PLAN` por autorização explícita independente e aguarda avaliação humana. Tasks e Implement permanecem `NOT STARTED` e sem autorização. O ledger canônico é `specs/T-01-architecture/validation.md`.

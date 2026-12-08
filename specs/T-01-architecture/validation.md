@@ -3,8 +3,8 @@
 **Arquitetura:** APPROVED  
 **Especificação T-01:** APPROVED  
 **T-01:** COMPLETED — APPROVED
-**T-02:** IN PROGRESS — SPECIFICATION
-**Natureza do registro atual:** aprovação humana explícita de encerramento da T-01, registrada em 08/12/2026. Esta decisão não autoriza T-02.
+**T-02:** IN PROGRESS — PLAN
+**Natureza do registro atual:** ledger registra encerramento aprovado da T-01 e transição autorizada da Specify para Plan da T-02. A decisão da T-01, isoladamente, não autoriza T-02.
 
 ## Registro canônico de decisões de etapa
 
@@ -12,8 +12,8 @@ Este arquivo é o único ledger de controle SDD para evidências, recomendação
 
 | Etapa | Critérios/evidências | Auditoria independente | Decisão explícita do usuário para encerrar | Autorização explícita para próxima etapa | Estado |
 |---|---|---|---|---|---|
-| T-01 | AC-001–AC-010, matriz abaixo | Auditorias 1, 2 e 3: REVISE; quarta auditoria independente: APPROVE | APPROVED — aprovação humana explícita em 08/12/2026; encerramento formal da etapa | Autorização posterior registrada para iniciar somente Specify da T-02 | COMPLETED — APPROVED |
-| T-02 | Especificação Backend e Banco de Dados; `specs/T-02-backend-database/spec.md` | Não iniciada | Encerramento da Specify pendente de avaliação/aprovação explícita | Usuário autorizou explicitamente somente a fase Specify; Plan, Tasks e Implement não autorizados | IN PROGRESS — SPECIFICATION |
+| T-01 | AC-001–AC-010, matriz abaixo | Auditorias 1, 2 e 3: REVISE; quarta auditoria independente: APPROVE | APPROVED — aprovação humana explícita em 08/12/2026; encerramento formal da etapa | T-02 Specify foi aprovada e Plan autorizado posteriormente em registro separado | COMPLETED — APPROVED |
+| T-02 | Specify: `specs/T-02-backend-database/spec.md`; Plan: `specs/T-02-backend-database/plan.md` | Não realizada nesta transição | Specify: APPROVED — decisão humana explícita em 08/12/2026 | Plan: autorizado explicitamente em 08/12/2026; Tasks não autorizada | IN PROGRESS — PLAN |
 
 ### Decisão humana de encerramento
 
@@ -23,7 +23,14 @@ Este arquivo é o único ledger de controle SDD para evidências, recomendação
 - **Data:** 08/12/2026.
 - **Auditoria independente final:** quarta auditoria, recomendação `APPROVE`.
 - **Critérios:** AC-001 a AC-010 aprovados documentalmente (`PASS`).
-- **Efeito:** encerrou formalmente a T-01. A decisão de encerramento não autorizou por si só a T-02; autorização explícita posterior cobre somente a fase Specify, conforme registro atual abaixo. Plan, Tasks e Implement permanecem sem autorização.
+- **Efeito:** encerrou formalmente a T-01. A decisão não autorizou por si só a T-02; as transições posteriores são registradas separadamente abaixo.
+
+### Decisão humana de avanço da T-02: Specify → Plan
+
+- **Data:** 08/12/2026.
+- **Specify:** aprovação humana explícita concedida pelo usuário para `specs/T-02-backend-database/spec.md`.
+- **Plan:** autorização humana explícita e independente para iniciar exclusivamente a elaboração de `specs/T-02-backend-database/plan.md`.
+- **Limite:** não autoriza Tasks nem Implement. Nenhuma auditoria independente é declarada por este registro.
 
 ### Procedimento obrigatório
 
@@ -84,4 +91,4 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 - Quarta auditoria independente recomendou `APPROVE`; AC-001 a AC-010 foram confirmados como `PASS` documental.
 - Em 08/12/2026, o usuário concedeu aprovação humana explícita para encerrar a T-01. Este registro formaliza a decisão e encerra a etapa; não autoriza T-02.
 
-**Estado atual:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 IN PROGRESS — SPECIFICATION por autorização explícita limitada a Specify; Plan, Tasks e Implement NOT STARTED.
+**Estado atual:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 Specify APPROVED; T-02 Plan IN PROGRESS — PLAN; Tasks e Implement NOT STARTED.

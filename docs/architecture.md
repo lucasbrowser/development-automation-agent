@@ -1,6 +1,6 @@
 # Arquitetura
 
-**Estado:** arquitetura APPROVED; T-01 COMPLETED — APPROVED; T-02 NOT STARTED (autorização para iniciar não concedida).
+**Estado:** arquitetura APPROVED; T-01 COMPLETED — APPROVED; T-02 Specify APPROVED; T-02 Plan IN PROGRESS — PLAN; Tasks e Implement NOT STARTED.
 
 ## Visão lógica e física
 
