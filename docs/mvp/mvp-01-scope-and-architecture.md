@@ -1,9 +1,9 @@
 # MVP-01 — Escopo e reavaliação de arquitetura
 
-**Status desta atividade:** `IN PROGRESS — DOCUMENTATION` (proposta; não aprovada)
+**Status desta atividade:** `APPROVED` — escopo MVP-01 aprovado formalmente pelo responsável. A data específica da aprovação original não foi informada neste registro.
 
 **Natureza:** análise e documentação; não declara implementação nem altera decisões SDD.
-**Referência normativa atual:** T-01 e ADR-001–009 aprovados; T-02 Specify aprovado; T-02 Plan em elaboração.
+**Referência normativa atual:** T-01 e ADR-001–009 aprovados; T-02 Specify aprovado; T-02 Plan formalmente aberto e temporariamente suspenso conforme ledger canônico.
 
 ## 1. Resumo executivo
 
@@ -13,7 +13,7 @@ Para demonstrar valor cedo, o MVP deve entregar um único fluxo vertical local: 
 
 Preservam-se as fronteiras de segurança aprovadas. Simplificar significa reduzir consumidores, tipos de operação, estados e mecanismos de recuperação no primeiro incremento; não significa remover a decisão central do Backend, o consentimento humano, a autenticação ou a validação final pelo Executor.
 
-Este documento é uma proposta independente aguardando decisão humana. Não muda T-01, a Specify aprovada, o Plan da T-02, ADRs, tarefas oficiais ou autorização de implementação. Até validação do protocolo Codex e aprovação de uma especificação/planejamento MVP, execução pelo Codex permanece bloqueada.
+O escopo deste documento foi aprovado como MVP-01. A aprovação não encerra MVP-T01, cujo baseline documental ainda aguarda revisão/aprovação humana final, e não altera T-01, a Specify aprovada, o conteúdo do Plan da T-02 ou ADRs, nem autoriza tarefas posteriores ou implementação. Execução pelo Codex permanece bloqueada até validação de protocolo e aprovações/autorização próprias.
 
 ## 2. Diagnóstico da arquitetura e do repositório
 
@@ -38,7 +38,7 @@ Na inspeção, existem `docs/`, `specs/`, `AGENTS.md` e `README.md`. Não existe
 
 ### 2.4 Relação com SDD existente
 
-O ledger canônico [validation.md](../../specs/T-01-architecture/validation.md) mantém T-01 `COMPLETED — APPROVED`, T-02 Specify `APPROVED`, T-02 Plan `IN PROGRESS — PLAN` e Tasks/Implement `NOT STARTED`. Este documento não é uma atualização do ledger e não encerra, pausa ou substitui nenhuma dessas etapas. A relação entre o escopo aqui proposto e FR-201–FR-209/NFR-201–NFR-208, bem como a decisão de continuar, suspender ou replanejar a T-02, exige decisão humana antes de qualquer planejamento oficial.
+O ledger canônico [validation.md](../../specs/T-01-architecture/validation.md) mantém T-01 `COMPLETED — APPROVED`, T-02 Specify `APPROVED`, T-02 Plan formalmente `IN PROGRESS — PLAN` e Tasks/Implement `NOT STARTED`. O ledger registra separadamente que o trabalho do Plan está temporariamente suspenso por decisão humana em 08/12/2026; sua autorização histórica permanece preservada e retomada exige autorização explícita nova. MVP-01 não altera o conteúdo do Plan, e MVP-T01 ainda aguarda aprovação humana final.
 
 ## 3. Matriz de componentes
 
@@ -242,8 +242,8 @@ Os IDs abaixo são decomposição proposta, não arquivo `tasks.md`, não tarefa
 
 ### Decisões que exigem aprovação humana
 
-- Aprovar/rejeitar a matriz KEEP/SIMPLIFY/DEFER e os critérios propostos.
-- Decidir se o Plan atual da T-02 deve continuar intacto, ser replanejado após decisão explícita, ou servir como referência ampla enquanto um escopo MVP é especificado separadamente. Esta proposta não toma essa decisão.
+- Matriz KEEP/SIMPLIFY/DEFER e critérios de aceite: aprovados como parte do escopo MVP-01. Qualquer alteração posterior exige revisão e decisão humana explícita.
+- A decisão de 08/12/2026 suspendeu temporariamente o trabalho no Plan da T-02 enquanto o baseline MVP-T01 aguarda revisão. A retomada, revisão ou replanejamento do Plan e o rastreamento de FR-201–FR-209/NFR-201–NFR-208 no recorte MVP continuam dependentes de autorização/decisão humana explícita; esta atualização não altera o Plan.
 - Decidir se PostgreSQL permanece obrigatório no primeiro MVP apesar do custo de instalação local; mudança de tecnologia afeta ADR-005.
 - Aprovar o primeiro conjunto fechado de tipos de operação, incluindo qual operação concreta servirá ao teste ponta a ponta e sua classificação de política.
 - Aprovar limites de aprovação, timeout, cancelamento, tamanho de prompt e saídas, além do comportamento de reconciliação manual.
@@ -263,14 +263,15 @@ Os IDs abaixo são decomposição proposta, não arquivo `tasks.md`, não tarefa
 
 ## 13. Estado e gate
 
-**MVP-01:** `IN PROGRESS — DOCUMENTATION`; proposta aguardando decisão humana.
+**MVP-01:** `APPROVED` — aprovação formal informada; a data específica da decisão original não foi fornecida aqui.
+**MVP-T01:** baseline documental formalizado; `AWAITING FINAL HUMAN REVIEW/APPROVAL`.
 
 **T-01:** `COMPLETED — APPROVED`.
 
 **T-02 Specify:** `APPROVED`.
 
-**T-02 Plan:** `IN PROGRESS — PLAN`, conforme ledger canônico; esta proposta não o modifica.
+**T-02 Plan:** `IN PROGRESS — PLAN` como estado formal da fase, com trabalho `SUSPENDED TEMPORARILY` por decisão humana em 08/12/2026, conforme ledger. A autorização histórica permanece registrada; retomada depende de autorização explícita nova.
+**T-02 Tasks/Implement:** `NOT STARTED`, sem autorização.
+**MVP-T02–MVP-T08:** `NOT STARTED`, sem autorização.
 
-**T-02 Tasks / Implement:** `NOT STARTED`.
-
-A aprovação desta proposta, se concedida, não autoriza automaticamente alteração do Plan da T-02, criação de Tasks, implementação, instalação ou release. Cada mudança exige escopo e autorização SDD próprios registrados no ledger canônico.
+A aprovação do MVP-01 não aprova o baseline MVP-T01 nem autoriza automaticamente alteração/retomada do Plan da T-02, criação de Tasks, implementação, instalação ou release. Cada avanço exige escopo e autorização humana próprios registrados no mecanismo de governança aplicável.

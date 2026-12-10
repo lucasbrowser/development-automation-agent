@@ -4,7 +4,8 @@
 **Especificação T-01:** APPROVED  
 **T-01:** COMPLETED — APPROVED
 **T-02:** IN PROGRESS — PLAN
-**Natureza do registro atual:** ledger registra encerramento aprovado da T-01 e transição autorizada da Specify para Plan da T-02. A decisão da T-01, isoladamente, não autoriza T-02.
+**Situação operacional do T-02 Plan:** SUSPENDED TEMPORARILY por decisão humana explícita em 08/12/2026; a fase permanece formalmente aberta e sua autorização histórica é preservada. Retomada exige nova autorização humana explícita.
+**Natureza do registro atual:** ledger registra encerramento aprovado da T-01, transição autorizada da Specify para Plan da T-02 e suspensão operacional temporária posterior do trabalho no Plan. A decisão da T-01, isoladamente, não autoriza T-02.
 
 ## Registro canônico de decisões de etapa
 
@@ -13,7 +14,7 @@ Este arquivo é o único ledger de controle SDD para evidências, recomendação
 | Etapa | Critérios/evidências | Auditoria independente | Decisão explícita do usuário para encerrar | Autorização explícita para próxima etapa | Estado |
 |---|---|---|---|---|---|
 | T-01 | AC-001–AC-010, matriz abaixo | Auditorias 1, 2 e 3: REVISE; quarta auditoria independente: APPROVE | APPROVED — aprovação humana explícita em 08/12/2026; encerramento formal da etapa | T-02 Specify foi aprovada e Plan autorizado posteriormente em registro separado | COMPLETED — APPROVED |
-| T-02 | Specify: `specs/T-02-backend-database/spec.md`; Plan: `specs/T-02-backend-database/plan.md` | Não realizada nesta transição | Specify: APPROVED — decisão humana explícita em 08/12/2026 | Plan: autorizado explicitamente em 08/12/2026; Tasks não autorizada | IN PROGRESS — PLAN |
+| T-02 | Specify: `specs/T-02-backend-database/spec.md`; Plan: `specs/T-02-backend-database/plan.md` | Não realizada nesta transição | Specify: APPROVED — decisão humana explícita em 08/12/2026 | Plan: autorizado explicitamente em 08/12/2026; suspensão operacional temporária registrada abaixo; Tasks não autorizada | IN PROGRESS — PLAN |
 
 ### Decisão humana de encerramento
 
@@ -31,6 +32,16 @@ Este arquivo é o único ledger de controle SDD para evidências, recomendação
 - **Specify:** aprovação humana explícita concedida pelo usuário para `specs/T-02-backend-database/spec.md`.
 - **Plan:** autorização humana explícita e independente para iniciar exclusivamente a elaboração de `specs/T-02-backend-database/plan.md`.
 - **Limite:** não autoriza Tasks nem Implement. Nenhuma auditoria independente é declarada por este registro.
+
+### Decisão humana de suspensão temporária do trabalho no Plan da T-02
+
+- **Data:** 08/12/2026.
+- **Decisão:** suspender temporariamente o trabalho no Plan da T-02.
+- **Natureza:** decisão humana explícita; não é cancelamento, encerramento, reprovação do Specify nem revogação retroativa do registro de autorização anterior.
+- **Estado formal:** T-02 permanece `IN PROGRESS — PLAN`; a suspensão é uma situação operacional, pois o ledger não define `PAUSED` como estado formal de etapa.
+- **Efeito:** preservar integralmente `specs/T-02-backend-database/spec.md` e `plan.md`, bem como o histórico da aprovação do Specify e da autorização anterior do Plan. Tasks e Implement continuam `NOT STARTED` e sem autorização.
+- **Retomada:** exige nova autorização humana explícita e independente, registrada neste ledger antes de qualquer trabalho no Plan. Não há transição automática.
+- **Relação com MVP:** na data desta decisão, MVP-01 estava aprovado e MVP-T01 aguardava revisão/aprovação humana final. A suspensão não aprova MVP-T01 nem autoriza MVP-T02 ou implementação.
 
 ### Procedimento obrigatório
 
@@ -91,4 +102,15 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 - Quarta auditoria independente recomendou `APPROVE`; AC-001 a AC-010 foram confirmados como `PASS` documental.
 - Em 08/12/2026, o usuário concedeu aprovação humana explícita para encerrar a T-01. Este registro formaliza a decisão e encerra a etapa; não autoriza T-02.
 
-**Estado atual:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 Specify APPROVED; T-02 Plan IN PROGRESS — PLAN; Tasks e Implement NOT STARTED.
+**Estado atual:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 Specify APPROVED; T-02 Plan IN PROGRESS — PLAN (trabalho temporariamente suspenso; retomada requer autorização explícita); Tasks e Implement NOT STARTED e sem autorização. MVP-01 APPROVED; MVP-T01 COMPLETED — APPROVED; MVP-T02 a MVP-T08 NOT STARTED e sem autorização.
+
+
+### Decisão humana de encerramento de MVP-T01
+
+- **Etapa:** MVP-T01 — Approval and Formalization of Scope.
+- **Decisão:** `COMPLETED — APPROVED`.
+- **Natureza:** aprovação humana explícita do responsável pelo projeto.
+- **Data:** 08/12/2026.
+- **Efeito:** encerra somente a atividade documental de formalização do baseline MVP; não aprova qualquer etapa além de MVP-T01 e não autoriza implementação.
+- **Estados preservados:** MVP-01 permanece `APPROVED`; T-01 permanece `COMPLETED — APPROVED`; T-02 Specify permanece `APPROVED`; T-02 Plan permanece formalmente `IN PROGRESS — PLAN`, com trabalho `SUSPENDED TEMPORARILY`; T-02 Tasks/Implement permanecem `NOT STARTED`, sem autorização; MVP-T02–MVP-T08 permanecem `NOT STARTED`, sem autorização.
+- **Próxima atividade:** nenhuma é presumida como autorizada. MVP-T02 requer autorização humana independente.
