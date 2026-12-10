@@ -102,7 +102,7 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 - Quarta auditoria independente recomendou `APPROVE`; AC-001 a AC-010 foram confirmados como `PASS` documental.
 - Em 08/12/2026, o usuário concedeu aprovação humana explícita para encerrar a T-01. Este registro formaliza a decisão e encerra a etapa; não autoriza T-02.
 
-**Estado atual:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 Specify APPROVED; T-02 Plan IN PROGRESS — PLAN (trabalho temporariamente suspenso; retomada requer autorização explícita); Tasks e Implement NOT STARTED e sem autorização. MVP-01 APPROVED; MVP-T01 COMPLETED — APPROVED; MVP-T02 a MVP-T08 NOT STARTED e sem autorização.
+**Estado atual:** arquitetura APPROVED; especificação T-01 APPROVED; T-01 COMPLETED — APPROVED; T-02 Specify APPROVED; T-02 Plan IN PROGRESS — PLAN (trabalho temporariamente suspenso; retomada requer autorização explícita); Tasks e Implement NOT STARTED e sem autorização. MVP-01 APPROVED; MVP-T01 COMPLETED — APPROVED; MVP-T02 AUTHORIZED — IN PROGRESS por decisão humana de 10/12/2026; MVP-T03 a MVP-T08 NOT STARTED e sem autorização.
 
 
 ### Decisão humana de encerramento de MVP-T01
@@ -114,3 +114,14 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 - **Efeito:** encerra somente a atividade documental de formalização do baseline MVP; não aprova qualquer etapa além de MVP-T01 e não autoriza implementação.
 - **Estados preservados:** MVP-01 permanece `APPROVED`; T-01 permanece `COMPLETED — APPROVED`; T-02 Specify permanece `APPROVED`; T-02 Plan permanece formalmente `IN PROGRESS — PLAN`, com trabalho `SUSPENDED TEMPORARILY`; T-02 Tasks/Implement permanecem `NOT STARTED`, sem autorização; MVP-T02–MVP-T08 permanecem `NOT STARTED`, sem autorização.
 - **Próxima atividade:** nenhuma é presumida como autorizada. MVP-T02 requer autorização humana independente.
+
+### Decisão humana de início do MVP-T02
+
+- **Etapa:** MVP-T02 — Início formal e inspeção técnica inicial.
+- **Decisão:** `AUTHORIZED — IN PROGRESS`.
+- **Natureza:** autorização humana explícita do responsável pelo projeto, concedida em 10/12/2026.
+- **Objetivo:** construir a primeira implementação funcional do fluxo principal, priorizando uma entrega ponta a ponta, simples, segura e testável.
+- **Escopo autorizado:** MVP-T02. Esta autorização cobre a inspeção técnica inicial, o registro desta decisão e, após essa atividade, o trabalho de implementação funcional limitado ao MVP-T02 e ao escopo aprovado.
+- **Limites:** não retoma T-02 do SDD, cujo Plan permanece temporariamente suspenso; não inicia MVP-T03 a MVP-T08; não reabre decisões arquiteturais aprovadas sem justificativa técnica concreta; não autoriza execução alternativa pelo Codex Adapter nem qualquer bypass do Backend, Policy Engine ou aprovação humana.
+- **Estados preservados:** arquitetura e T-01 permanecem `APPROVED` / `COMPLETED — APPROVED`; T-02 Specify permanece `APPROVED`; T-02 Plan permanece `IN PROGRESS — PLAN`, com trabalho `SUSPENDED TEMPORARILY`; T-02 Tasks/Implement permanecem `NOT STARTED` e sem autorização. MVP-01 permanece `APPROVED`; MVP-T01 permanece `COMPLETED — APPROVED`; MVP-T03 a MVP-T08 permanecem `NOT STARTED` e sem autorização.
+- **Avanço:** esta decisão não concede autorização implícita para etapas posteriores. Encerrar MVP-T02 e iniciar outra etapa exigem decisões humanas explícitas e independentes registradas.

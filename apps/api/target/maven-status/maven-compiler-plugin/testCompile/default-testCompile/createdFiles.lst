@@ -1,0 +1,3 @@
+com\developmentautomation\backend\authorization\AuthorizationServiceTest.class
+com\developmentautomation\backend\authorization\InMemoryAuthorizationPersistence.class
+com\developmentautomation\backend\authorization\MutableClock.class

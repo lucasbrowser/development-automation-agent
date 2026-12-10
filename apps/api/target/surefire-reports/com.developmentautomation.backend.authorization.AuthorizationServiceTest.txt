@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.developmentautomation.backend.authorization.AuthorizationServiceTest
+-------------------------------------------------------------------------------
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.446 s -- in com.developmentautomation.backend.authorization.AuthorizationServiceTest

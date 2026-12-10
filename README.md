@@ -11,9 +11,14 @@ Agente local para organizar instruções de desenvolvimento, encaminhá-las ao C
 - T-02 Plan: **IN PROGRESS — PLAN**, com autorização histórica preservada; **SUSPENDED TEMPORARILY** por decisão humana em 08/12/2026. Retomada exige autorização explícita registrada no ledger.
 - T-02 Tasks e Implement: **NOT STARTED** e sem autorização.
 - MVP-01: **APPROVED**. MVP-T01: **COMPLETED — APPROVED** por decisão humana explícita em 08/12/2026; formalização documental do escopo concluída.
-- MVP-T02 a MVP-T08: **NOT STARTED** e sem autorização.
+- MVP-T02: **AUTHORIZED — IN PROGRESS** por decisão humana explícita em 10/12/2026.
+- MVP-T03 a MVP-T08: **NOT STARTED** e sem autorização.
 
-A aprovação da arquitetura, do MVP-01 ou a conclusão de MVP-T01 não autoriza implementação funcional nem inicia a próxima etapa. MVP-T02 não foi iniciada e exige autorização humana independente. O Plan da T-02 continua temporariamente suspenso; sua retomada exige nova autorização explícita registrada no ledger.
+A autorização vigente limita o trabalho ao MVP-T02; não retoma o Plan da T-02 nem inicia MVP-T03 ou etapas posteriores. O Plan da T-02 continua temporariamente suspenso; sua retomada exige nova autorização explícita registrada no ledger.
+
+## Estado da implementação MVP-T02
+
+`apps/api` contém o núcleo Java 21 de contrato, política, aprovação e auditoria para `workspace.create_demo_file`, com testes unitários. Persistência de produção/PostgreSQL e API HTTP ainda não estão integradas; o adaptador em memória existe somente em testes. Não há execução de PowerShell. Codex App Server permanece `FAIL — EXECUTION BLOCKED`, conforme o resultado da spike no baseline.
 
 ## Arquitetura prevista
 
@@ -58,4 +63,4 @@ tests/                              Testes de etapas futuras
 
 ## Próximas etapas
 
-MVP-T01 está **COMPLETED — APPROVED**. MVP-T02 não foi iniciada e depende de autorização humana independente; a conclusão de MVP-T01 não autoriza implementação nem avanço automático. O Plan da T-02 permanece formalmente aberto, porém temporariamente suspenso conforme [ledger SDD](specs/T-01-architecture/validation.md); retomada exige nova autorização explícita. T-02 Tasks/Implement e MVP-T02 a MVP-T08 permanecem **NOT STARTED** e sem autorização. As versões concretas compatíveis do Codex CLI/App Server e protocolo serão registradas após validação, sem números presumidos nesta documentação.
+MVP-T01 está **COMPLETED — APPROVED**. MVP-T02 está **AUTHORIZED — IN PROGRESS**, limitada à primeira implementação funcional descrita no baseline; nenhuma etapa futura inicia automaticamente. O Plan da T-02 permanece formalmente aberto, porém temporariamente suspenso conforme [ledger SDD](specs/T-01-architecture/validation.md); retomada exige nova autorização explícita. T-02 Tasks/Implement e MVP-T03 a MVP-T08 permanecem **NOT STARTED** e sem autorização. As versões concretas compatíveis do Codex CLI/App Server e protocolo serão registradas após validação, sem números presumidos nesta documentação.
