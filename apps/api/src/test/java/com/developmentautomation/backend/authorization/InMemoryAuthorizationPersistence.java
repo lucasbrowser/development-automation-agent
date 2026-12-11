@@ -29,12 +29,18 @@ final class InMemoryAuthorizationPersistence implements AuthorizationPersistence
     }
 
     @Override
-    public synchronized ApprovalRecord createPending(ApprovalRecord record, AuditEvent event) {
+    public synchronized void appendAudit(List<AuditEvent> events) {
+        ensureWritable();
+        audit.addAll(events);
+    }
+
+    @Override
+    public synchronized ApprovalRecord createPending(ApprovalRecord record, List<AuditEvent> events) {
         ensureWritable();
         if (approvals.containsKey(record.id())) {
             throw new IllegalStateException("Duplicate approval id");
         }
-        audit.add(event);
+        audit.addAll(events);
         approvals.put(record.id(), record);
         return record;
     }

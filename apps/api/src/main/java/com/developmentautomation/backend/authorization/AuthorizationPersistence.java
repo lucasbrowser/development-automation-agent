@@ -1,6 +1,7 @@
 package com.developmentautomation.backend.authorization;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -8,7 +9,9 @@ import java.util.UUID;
 public interface AuthorizationPersistence {
     void appendAudit(AuditEvent event);
 
-    ApprovalRecord createPending(ApprovalRecord record, AuditEvent event);
+    void appendAudit(List<AuditEvent> events);
+
+    ApprovalRecord createPending(ApprovalRecord record, List<AuditEvent> events);
 
     ApprovalRecord recordHumanDecision(UUID approvalId, boolean approved, String actorId,
             Instant decidedAt, AuditEvent event);

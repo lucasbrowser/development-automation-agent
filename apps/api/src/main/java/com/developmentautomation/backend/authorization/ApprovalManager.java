@@ -20,13 +20,19 @@ public final class ApprovalManager {
     }
 
     public ApprovalRecord request(OperationContract contract) {
+        return request(contract, java.util.List.of());
+    }
+
+    public ApprovalRecord request(OperationContract contract, java.util.List<AuditEvent> initialEvents) {
         Instant now = clock.instant();
         UUID id = UUID.randomUUID();
         String hash = OperationParameterHash.calculate(contract);
         var record = new ApprovalRecord(id, contract.correlationId(), contract, hash,
                 contract.effects(), now, now.plus(lifetime), ApprovalStatus.PENDING,
                 null, null, null);
-        return persistence.createPending(record, event("approval.requested", contract, id, now, "PENDING"));
+        var events = new java.util.ArrayList<>(initialEvents);
+        events.add(event("approval.requested", contract, id, now, "PENDING"));
+        return persistence.createPending(record, java.util.List.copyOf(events));
     }
 
     public ApprovalRecord decide(UUID approvalId, boolean approved, String actorId) {

@@ -19,19 +19,21 @@ public final class AuthorizationService {
 
     public AuthorizationResult submit(OperationRequest request) {
         try {
-            persistence.appendAudit(new AuditEvent("request.received", request.correlationId(),
-                    null, request.operationId(), request.workspaceId(), clock.instant(), "RECEIVED"));
             PolicyDecision decision = policy.evaluate(request);
-            persistence.appendAudit(new AuditEvent("policy.decided", request.correlationId(),
-                    null, request.operationId(), request.workspaceId(), clock.instant(),
-                    decision.classification().name()));
+            var initialEvents = java.util.List.of(
+                    new AuditEvent("request.received", request.correlationId(), null,
+                            request.operationId(), request.workspaceId(), clock.instant(), "RECEIVED"),
+                    new AuditEvent("policy.decided", request.correlationId(), null,
+                            request.operationId(), request.workspaceId(), clock.instant(),
+                            decision.classification().name()));
 
             if (decision.classification() == PolicyClassification.DENY) {
+                persistence.appendAudit(initialEvents);
                 return denied(decision.classification(), decision.reason());
             }
             OperationContract contract = decision.operation().orElseThrow();
             if (decision.classification() == PolicyClassification.REQUIRE_APPROVAL) {
-                ApprovalRecord approval = approvals.request(contract);
+                ApprovalRecord approval = approvals.request(contract, initialEvents);
                 return new AuthorizationResult(decision.classification(),
                         AuthorizationResult.State.PENDING_APPROVAL, approval.id(),
                         approval.parameterHash(), approval.effects(), "Explicit human decision required");

@@ -1,0 +1,20 @@
+server:
+  address: 127.0.0.1
+  port: ${PORT:8765}
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5432/development_automation}
+    username: ${DATABASE_USER:development_automation}
+    password: ${DATABASE_PASSWORD:}
+  flyway:
+    enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+app:
+  installation-token: ${INSTALLATION_TOKEN:}
+  workspace-id: ${WORKSPACE_ID:default}
+  workspace-root: ${WORKSPACE_ROOT:${user.dir}}
