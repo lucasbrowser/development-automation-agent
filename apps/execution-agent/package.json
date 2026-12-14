@@ -1,0 +1,10 @@
+{
+  "name": "development-automation-execution-agent",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test src/*.test.ts"
+  }
+}

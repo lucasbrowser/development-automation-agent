@@ -11,6 +11,8 @@ import java.util.UUID;
 /** Test-only adapter. It is not a production persistence implementation. */
 final class InMemoryAuthorizationPersistence implements AuthorizationPersistence {
     private final Map<UUID, ApprovalRecord> approvals = new HashMap<>();
+    private final Map<UUID, ExecutionRun> runs = new HashMap<>();
+    private final Map<UUID, String> permitNonces = new HashMap<>();
     private final List<AuditEvent> audit = new ArrayList<>();
     private boolean failNextWrite;
 
@@ -121,6 +123,114 @@ final class InMemoryAuthorizationPersistence implements AuthorizationPersistence
             approvals.put(approvalId, withStatus(current, ApprovalStatus.REJECTED,
                     current.decidedBy(), current.decidedAt(), null));
         }
+    }
+
+    @Override
+    public synchronized ExecutionStartResult consumeForExecution(UUID approvalId, OperationContract contract,
+            String parameterHash, Instant startedAt) {
+        ensureWritable();
+        for (ExecutionRun existing : runs.values()) {
+            if (existing.approvalId().equals(approvalId)) {
+                return new ExecutionStartResult(ConsumptionResult.REPLAY, existing);
+            }
+        }
+        ApprovalRecord current = approvals.get(approvalId);
+        ConsumptionResult result = consumeOnce(approvalId, parameterHash, startedAt, contract.correlationId());
+        if (result != ConsumptionResult.CONSUMED) return new ExecutionStartResult(result, null);
+        UUID runId = UUID.randomUUID();
+        ExecutionRun run = new ExecutionRun(runId, approvalId, contract, parameterHash,
+                ExecutionRun.Status.DISPATCHING, startedAt, null, null, null, "", "");
+        runs.put(runId, run);
+        audit.add(eventFor(current, "execution.dispatch.requested", startedAt, "DISPATCHING"));
+        return new ExecutionStartResult(result, run);
+    }
+
+    @Override
+    public synchronized Optional<ExecutionRun> findExecutionByApproval(UUID approvalId) {
+        return runs.values().stream().filter(run -> run.approvalId().equals(approvalId)).findFirst();
+    }
+
+    @Override
+    public synchronized Optional<ExecutionRun> findExecution(UUID runId) {
+        return Optional.ofNullable(runs.get(runId));
+    }
+
+    @Override
+    public synchronized ExecutionPermit grantExecutionPermit(UUID runId, String nonce, String nonceHash,
+            OperationContract claimedContract, String claimedParameterHash, Instant now, Instant expiresAt) {
+        ExecutionRun run = runs.get(runId);
+        if (run == null || run.status() != ExecutionRun.Status.DISPATCHING
+                || !run.contract().equals(claimedContract)
+                || !run.parameterHash().equals(claimedParameterHash)
+                || permitNonces.containsKey(runId)) throw new IllegalStateException("Permit rejected");
+        permitNonces.put(runId, nonceHash);
+        audit.add(eventFor(approvals.get(run.approvalId()), "authorization.validated", now, "PERMIT_ISSUED"));
+        return new ExecutionPermit(runId, nonce, run.parameterHash(), expiresAt, true);
+    }
+
+    @Override
+    public synchronized ExecutionRun markExecutionStarted(UUID runId, String nonceHash, Instant startedAt) {
+        ExecutionRun run = requireRun(runId);
+        if (!nonceHash.equals(permitNonces.get(runId))) throw new IllegalStateException("Permit required");
+        ExecutionRun updated = new ExecutionRun(run.id(), run.approvalId(), run.contract(), run.parameterHash(),
+                ExecutionRun.Status.RUNNING, run.createdAt(), startedAt, null, null, "", "");
+        runs.put(runId, updated);
+        audit.add(eventFor(approvals.get(run.approvalId()), "execution.started", startedAt, "RUNNING"));
+        return updated;
+    }
+
+    @Override
+    public synchronized ExecutionRun finishExecution(UUID runId, String nonceHash, ExecutionRun.Status status, Integer exitCode,
+            String stdout, String stderr, Instant finishedAt) {
+        ExecutionRun run = requireRun(runId);
+        if (!nonceHash.equals(permitNonces.get(runId))) throw new IllegalStateException("Permit required");
+        ExecutionRun updated = new ExecutionRun(run.id(), run.approvalId(), run.contract(), run.parameterHash(),
+                status, run.createdAt(), run.startedAt(), finishedAt, exitCode, stdout, stderr);
+        runs.put(runId, updated);
+        audit.add(eventFor(approvals.get(run.approvalId()), "execution." + status.name().toLowerCase(), finishedAt,
+                status.name()));
+        return updated;
+    }
+
+    @Override
+    public synchronized ExecutionRun markExecutionIndeterminate(UUID runId, String reason, Instant at) {
+        ExecutionRun run = requireRun(runId);
+        ExecutionRun updated = new ExecutionRun(run.id(), run.approvalId(), run.contract(), run.parameterHash(),
+                ExecutionRun.Status.INDETERMINATE, run.createdAt(), run.startedAt(), at, null, "", reason);
+        runs.put(runId, updated);
+        audit.add(eventFor(approvals.get(run.approvalId()), "execution.indeterminate", at, "INDETERMINATE"));
+        return updated;
+    }
+
+    @Override
+    public synchronized ExecutionRun rejectExecution(UUID runId, String reason, Instant at) {
+        ExecutionRun run = requireRun(runId);
+        ExecutionRun updated = new ExecutionRun(run.id(), run.approvalId(), run.contract(), run.parameterHash(),
+                ExecutionRun.Status.REJECTED, run.createdAt(), null, at, null, "", reason);
+        runs.put(runId, updated);
+        audit.add(eventFor(approvals.get(run.approvalId()), "execution.rejected", at, "REJECTED"));
+        return updated;
+    }
+
+    @Override
+    public synchronized void recordExecutionReplay(UUID approvalId, Instant at) {
+        findExecutionByApproval(approvalId).ifPresent(run -> audit.add(eventFor(
+                approvals.get(approvalId), "execution.rejected", at, "REPLAY")));
+    }
+
+    @Override
+    public synchronized void markOrphanedExecutionsIndeterminate(Instant at) {
+        for (ExecutionRun run : List.copyOf(runs.values())) {
+            if (run.status() == ExecutionRun.Status.DISPATCHING || run.status() == ExecutionRun.Status.RUNNING) {
+                markExecutionIndeterminate(run.id(), "Backend restarted while execution was in progress", at);
+            }
+        }
+    }
+
+    private ExecutionRun requireRun(UUID id) {
+        ExecutionRun run = runs.get(id);
+        if (run == null) throw new IllegalArgumentException("Execution run not found");
+        return run;
     }
 
     @Override

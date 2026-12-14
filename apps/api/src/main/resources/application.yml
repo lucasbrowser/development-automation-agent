@@ -18,3 +18,7 @@ app:
   installation-token: ${INSTALLATION_TOKEN:}
   workspace-id: ${WORKSPACE_ID:default}
   workspace-root: ${WORKSPACE_ROOT:${user.dir}}
+  agent-backend-token: ${AGENT_BACKEND_TOKEN:}
+  execution-agent:
+    url: ${EXECUTION_AGENT_URL:http://127.0.0.1:8766}
+    token: ${EXECUTION_AGENT_TOKEN:}

@@ -76,6 +76,29 @@ public final class AuthorizationService {
         }
     }
 
+    public AuthorizationPersistence.ExecutionStartResult consumeForExecution(UUID approvalId,
+            OperationRequest currentRequest) {
+        PolicyDecision decision = policy.evaluate(currentRequest);
+        if (decision.classification() != PolicyClassification.REQUIRE_APPROVAL
+                || decision.operation().isEmpty()) {
+            try {
+                approvals.reject(approvalId, currentRequest, "Policy denied execution request");
+            } catch (RuntimeException ignored) {
+                // Failed persistence never becomes authorization.
+            }
+            return new AuthorizationPersistence.ExecutionStartResult(
+                    AuthorizationPersistence.ConsumptionResult.NOT_APPROVED, null);
+        }
+        OperationContract contract = decision.operation().orElseThrow();
+        try {
+            return persistence.consumeForExecution(approvalId, contract,
+                    OperationParameterHash.calculate(contract), clock.instant());
+        } catch (RuntimeException failure) {
+            return new AuthorizationPersistence.ExecutionStartResult(
+                    AuthorizationPersistence.ConsumptionResult.NOT_APPROVED, null);
+        }
+    }
+
     private static AuthorizationResult denied(PolicyClassification classification, String reason) {
         return new AuthorizationResult(classification, AuthorizationResult.State.DENIED,
                 null, null, null, reason);

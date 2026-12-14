@@ -6,6 +6,9 @@ import com.developmentautomation.backend.authorization.AuthorizationPersistence;
 import com.developmentautomation.backend.authorization.AuthorizationResult;
 import com.developmentautomation.backend.authorization.AuthorizationService;
 import com.developmentautomation.backend.authorization.OperationRequest;
+import com.developmentautomation.backend.authorization.ExecutionRun;
+import com.developmentautomation.backend.execution.ExecutionCoordinator;
+import java.util.UUID;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -24,10 +27,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class OperationController {
     private final AuthorizationService service;
     private final AuthorizationPersistence persistence;
+    private final ExecutionCoordinator executions;
 
-    public OperationController(AuthorizationService service, AuthorizationPersistence persistence) {
+    public OperationController(AuthorizationService service, AuthorizationPersistence persistence,
+            ExecutionCoordinator executions) {
         this.service = service;
         this.persistence = persistence;
+        this.executions = executions;
     }
 
     @PostMapping
@@ -55,6 +61,11 @@ public class OperationController {
         return OperationView.from(service.decide(id, false, authenticatedActor(authentication)));
     }
 
+    @PostMapping("/{id}/execute")
+    public ExecutionView execute(@PathVariable("id") UUID id, @RequestBody OperationRequest request) {
+        return ExecutionView.from(executions.execute(id, request));
+    }
+
     private ApprovalRecord find(UUID id) {
         return persistence.findApproval(id).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Operation request not found"));
@@ -74,6 +85,17 @@ public class OperationController {
             return new OperationView(record.id(), record.correlationId(), record.contract().operationId(),
                     record.contract().workspaceId(), record.status().name(), record.parameterHash(),
                     record.createdAt(), record.expiresAt(), record.decidedBy(), record.decidedAt(), record.effects());
+        }
+    }
+
+    public record ExecutionView(UUID id, UUID approvalId, String correlationId, String operationId,
+            String workspaceId, String status, String parameterHash, Instant createdAt, Instant startedAt,
+            Instant finishedAt, Integer exitCode, String stdout, String stderr) {
+        static ExecutionView from(ExecutionRun run) {
+            return new ExecutionView(run.id(), run.approvalId(), run.contract().correlationId(),
+                    run.contract().operationId(), run.contract().workspaceId(), run.status().name(),
+                    run.parameterHash(), run.createdAt(), run.startedAt(), run.finishedAt(), run.exitCode(),
+                    run.stdout(), run.stderr());
         }
     }
 }

@@ -23,6 +23,29 @@ public interface AuthorizationPersistence {
     void recordRejectedAuthorization(UUID approvalId, String correlationId,
             String operationId, String workspaceId, Instant rejectedAt, String reason);
 
+    ExecutionStartResult consumeForExecution(UUID approvalId, OperationContract contract,
+            String parameterHash, Instant startedAt);
+
+    Optional<ExecutionRun> findExecutionByApproval(UUID approvalId);
+
+    Optional<ExecutionRun> findExecution(UUID runId);
+
+    ExecutionPermit grantExecutionPermit(UUID runId, String nonce, String nonceHash, OperationContract claimedContract,
+            String claimedParameterHash, Instant now, Instant permitExpiresAt);
+
+    ExecutionRun markExecutionStarted(UUID runId, String nonceHash, Instant startedAt);
+
+    ExecutionRun finishExecution(UUID runId, String nonceHash, ExecutionRun.Status status, Integer exitCode,
+            String stdout, String stderr, Instant finishedAt);
+
+    ExecutionRun markExecutionIndeterminate(UUID runId, String reason, Instant at);
+
+    ExecutionRun rejectExecution(UUID runId, String reason, Instant at);
+
+    void recordExecutionReplay(UUID approvalId, Instant at);
+
+    void markOrphanedExecutionsIndeterminate(Instant at);
+
     Optional<ApprovalRecord> findApproval(UUID approvalId);
 
     enum ConsumptionResult {
@@ -33,4 +56,6 @@ public interface AuthorizationPersistence {
         HASH_MISMATCH,
         REPLAY
     }
+
+    record ExecutionStartResult(ConsumptionResult result, ExecutionRun run) { }
 }

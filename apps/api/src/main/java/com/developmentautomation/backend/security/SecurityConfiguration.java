@@ -19,12 +19,20 @@ public class SecurityConfiguration {
     }
 
     @Bean
+    FilterRegistrationBean<AgentTokenFilter> agentTokenFilterRegistration(AgentTokenFilter filter) {
+        FilterRegistrationBean<AgentTokenFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
     UserDetailsService noPasswordAuthentication() {
         return username -> { throw new org.springframework.security.core.userdetails.UsernameNotFoundException("Not found"); };
     }
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, InstallationTokenFilter tokenFilter) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, InstallationTokenFilter tokenFilter,
+            AgentTokenFilter agentTokenFilter) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.disable())
@@ -39,6 +47,7 @@ public class SecurityConfiguration {
                 }))
                 .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
                 .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(agentTokenFilter, InstallationTokenFilter.class)
                 .build();
     }
 }
