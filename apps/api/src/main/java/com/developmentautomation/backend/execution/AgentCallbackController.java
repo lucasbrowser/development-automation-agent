@@ -64,7 +64,7 @@ public final class AgentCallbackController {
     }
 
     @PostMapping("/executions/{runId}/started")
-    public void started(@PathVariable UUID runId, @RequestBody NonceBody body) {
+    public void started(@PathVariable("runId") UUID runId, @RequestBody NonceBody body) {
         try {
             persistence.markExecutionStarted(runId, sha256(body.nonce()), clock.instant());
         } catch (RuntimeException rejected) {
@@ -73,7 +73,7 @@ public final class AgentCallbackController {
     }
 
     @PostMapping("/executions/{runId}/rejected")
-    public ExecutionRun rejected(@PathVariable UUID runId, @RequestBody RejectionBody body) {
+    public ExecutionRun rejected(@PathVariable("runId") UUID runId, @RequestBody RejectionBody body) {
         if (!java.util.Set.of("OPERATION_INVALID", "WORKSPACE_MISMATCH", "DESTINATION_EXISTS",
                 "EXECUTOR_UNAVAILABLE").contains(body.reason())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -86,7 +86,7 @@ public final class AgentCallbackController {
     }
 
     @PostMapping("/executions/{runId}/result")
-    public ExecutionRun result(@PathVariable UUID runId, @RequestBody ResultBody body) {
+    public ExecutionRun result(@PathVariable("runId") UUID runId, @RequestBody ResultBody body) {
         ExecutionRun current = persistence.findExecution(runId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!MessageDigest.isEqual(current.parameterHash().getBytes(StandardCharsets.US_ASCII),

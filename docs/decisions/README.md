@@ -15,3 +15,4 @@ O registro canônico do gate SDD e das decisões de encerramento/início de etap
 | [ADR-007](ADR-007-powershell-executor.md) | Executor PowerShell estruturado e restrito | Aceita |
 | [ADR-008](ADR-008-local-authentication.md) | Loopback e token por instalação | Aceita; detalhes de implementação pendentes |
 | [ADR-009](ADR-009-prompt-storage.md) | Banco para metadados, filesystem para conteúdo | Aceita |
+| [ADR-010](ADR-010-execution-agent-permit.md) | Permit de execução local do Agent | Aceita para o fluxo MVP-T02 autorizado |

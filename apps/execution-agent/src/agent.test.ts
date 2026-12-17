@@ -112,6 +112,23 @@ test('permit with divergent parameters is rejected before execution', async () =
   });
 });
 
+test('expired permit is rejected before execution', async () => {
+  await temporaryRoot(async (root) => {
+    const backend = fakeBackend((body) => Response.json({
+      runId: body.runId, nonce: body.nonce, parameterHash: body.parameterHash,
+      expiresAt: new Date(Date.now() - 1).toISOString(),
+    }));
+    let executions = 0;
+    const agent = new ExecutionAgent(options(root, backend.fetcher, { execute: async () => {
+      executions++;
+      return { status: 'SUCCEEDED', exitCode: 0, stdout: '', stderr: '' };
+    } }));
+    await assert.rejects(agent.execute(dispatch(root), new AbortController().signal));
+    assert.equal(executions, 0);
+    assert.equal(backend.requests.length, 1);
+  });
+});
+
 test('unknown operations and unexpected fields are rejected', async () => {
   await temporaryRoot(async (root) => {
     const backend = fakeBackend();
@@ -119,8 +136,25 @@ test('unknown operations and unexpected fields are rejected', async () => {
       throw new Error('must not execute');
     } }));
     await assert.rejects(agent.execute(dispatch(root, { operationId: 'shell.run' }), new AbortController().signal));
+    await assert.rejects(agent.execute(dispatch(root, { destinationRelativePath: '../outside.txt' }), new AbortController().signal));
     await assert.rejects(agent.execute({ ...dispatch(root), command: 'whoami' }, new AbortController().signal));
     assert.equal(backend.requests.length, 0);
+  });
+});
+
+test('an indeterminate executor outcome is reported once and is never retried automatically', async () => {
+  await temporaryRoot(async (root) => {
+    const backend = fakeBackend();
+    let executions = 0;
+    const agent = new ExecutionAgent(options(root, backend.fetcher, { execute: async () => {
+      executions++;
+      throw new Error('Process ended without a confirmed result');
+    } }));
+    await agent.execute(dispatch(root), new AbortController().signal);
+    assert.equal(executions, 1);
+    assert.equal(backend.requests.length, 3);
+    assert.ok(backend.requests[2].url.endsWith('/result'));
+    assert.equal(backend.requests[2].body.status, 'INDETERMINATE');
   });
 });
 

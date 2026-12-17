@@ -125,3 +125,12 @@ Os resultados abaixo avaliam documentação verificável, não implementação. 
 - **Limites:** não retoma T-02 do SDD, cujo Plan permanece temporariamente suspenso; não inicia MVP-T03 a MVP-T08; não reabre decisões arquiteturais aprovadas sem justificativa técnica concreta; não autoriza execução alternativa pelo Codex Adapter nem qualquer bypass do Backend, Policy Engine ou aprovação humana.
 - **Estados preservados:** arquitetura e T-01 permanecem `APPROVED` / `COMPLETED — APPROVED`; T-02 Specify permanece `APPROVED`; T-02 Plan permanece `IN PROGRESS — PLAN`, com trabalho `SUSPENDED TEMPORARILY`; T-02 Tasks/Implement permanecem `NOT STARTED` e sem autorização. MVP-01 permanece `APPROVED`; MVP-T01 permanece `COMPLETED — APPROVED`; MVP-T03 a MVP-T08 permanecem `NOT STARTED` e sem autorização.
 - **Avanço:** esta decisão não concede autorização implícita para etapas posteriores. Encerrar MVP-T02 e iniciar outra etapa exigem decisões humanas explícitas e independentes registradas.
+
+### Decisão humana sobre MVP-T02 Incremento 3 e autorização do Incremento 4
+
+- **Data:** 14/12/2026.
+- **Fonte:** solicitação humana “MVP-T02 — Incremento 4: Integração da extensão VS Code com o Backend”.
+- **Incremento 3:** o usuário declarou que foi formalmente aprovado. Este registro preserva essa decisão declarada sem reavaliar os critérios técnicos nem aprovar o MVP-T02 como um todo.
+- **Incremento 4:** `AUTHORIZED — IN PROGRESS`, autorizado explicitamente pelo usuário para integração da extensão VS Code com os contratos existentes do Backend.
+- **Limites:** não altera contratos de produção sem revisão, não integra Codex App Server, não retoma T-02 SDD, não inicia MVP-T03 e não autoriza etapas posteriores.
+- **Estados preservados:** MVP-T02 permanece `AUTHORIZED — IN PROGRESS`; T-02 Plan permanece temporariamente suspenso; MVP-T03 a MVP-T08 permanecem sem autorização.

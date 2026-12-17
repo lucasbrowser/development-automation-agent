@@ -1,0 +1,44 @@
+{
+  "name": "development-automation-vscode",
+  "displayName": "Development Automation Agent",
+  "description": "Requests the fixed demo file operation through the local Backend.",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onCommand:developmentAutomation.createDemoFile",
+    "onCommand:developmentAutomation.setInstallationToken",
+    "onCommand:developmentAutomation.clearInstallationToken"
+  ],
+  "contributes": {
+    "commands": [
+      { "command": "developmentAutomation.createDemoFile", "title": "Development Automation: Create Demo File" },
+      { "command": "developmentAutomation.setInstallationToken", "title": "Development Automation: Set Backend Token" },
+      { "command": "developmentAutomation.clearInstallationToken", "title": "Development Automation: Clear Backend Token" }
+    ],
+    "configuration": {
+      "title": "Development Automation Agent",
+      "properties": {
+        "developmentAutomation.backendPort": {
+          "type": "integer",
+          "default": 8765,
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Port of the local Backend on 127.0.0.1."
+        },
+        "developmentAutomation.workspaceId": {
+          "type": "string",
+          "default": "default",
+          "minLength": 1,
+          "description": "Workspace ID configured in the local Backend."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
