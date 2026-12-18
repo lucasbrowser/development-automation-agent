@@ -19,7 +19,7 @@ public class ExecutionController {
     }
 
     @GetMapping("/{id}")
-    public OperationController.ExecutionView get(@PathVariable UUID id) {
+    public OperationController.ExecutionView get(@PathVariable("id") UUID id) {
         return OperationController.ExecutionView.from(persistence.findExecution(id).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Execution not found")));
     }
